@@ -46,7 +46,7 @@ export default function Home() {
     <>
       <Hero stats={stats} />
       <StatsBand stats={stats} />
-      <CinematicBand />
+      <CinematicBand routes={routes} />
       <Latest type="CARGO" />
       <PopularRoutes routes={routes} />
       <Latest type="TRANSPORT" />

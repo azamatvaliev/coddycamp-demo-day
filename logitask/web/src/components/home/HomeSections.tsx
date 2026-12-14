@@ -18,12 +18,12 @@ export function StatsBand({ stats }: { stats: Stats | null }) {
     { icon: Truck, n: stats?.transport, label: d.home.bandTransport },
     { icon: Users, n: stats?.users, label: d.home.bandUsers },
     { icon: Clock, n: stats?.todayNew, label: d.home.bandToday },
-  ];
+  ].filter((x) => x.n !== 0); // "0 ta yangi e'lon" ko'rsatilmaydi
   return (
     <Reveal className="relative z-10 mx-4 -mt-10 md:mx-8 md:-mt-14">
-      <div className="mx-auto grid max-w-[1264px] grid-cols-2 overflow-hidden rounded-[22px] border border-line bg-surf shadow-[0_24px_60px_rgba(6,9,15,.10)] lg:grid-cols-4">
+      <div className={`mx-auto grid max-w-[1264px] overflow-hidden rounded-[22px] border border-line bg-surf shadow-[0_24px_60px_rgba(6,9,15,.10)] ${items.length === 4 ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3'}`}>
         {items.map(({ icon: I, n, label }, i) => (
-          <Tilt key={label} className={`flex items-center gap-3 p-4 md:gap-4 md:p-6 ${i % 2 ? 'border-l border-line' : ''} ${i >= 2 ? 'border-t border-line lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}>
+          <Tilt key={label} className={`flex items-center gap-3 border-line p-4 md:gap-4 md:p-6 ${items.length === 4 ? `${i % 2 ? 'border-l' : ''} ${i >= 2 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}` : i ? 'border-t sm:border-l sm:border-t-0' : ''}`}>
             <span className="grid size-10 shrink-0 place-items-center rounded-[13px] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--color-aqua)_18%,white),color-mix(in_srgb,var(--color-ocean)_14%,white))] text-ocean md:size-12"><I className="size-5 md:size-[22px]" /></span>
             <span><b className="block font-display text-xl tracking-tight md:text-[28px]">{n == null ? '—' : <CountUp to={n} />}</b><span className="text-[11.5px] text-muted md:text-[13px]">{label}</span></span>
           </Tilt>

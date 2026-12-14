@@ -27,6 +27,8 @@ const csp = [
 ].join('; ');
 
 const nextConfig: NextConfig = {
+  // Sinov nusxasi ishlab turgan saytning .next papkasini buzmasligi uchun
+  distDir: process.env.NEXT_DIST_DIR ?? '.next',
   // Monorepo: lockfile'lar bir nechta — loyiha ildizini aniq ko'rsatamiz
   outputFileTracingRoot: path.join(__dirname, '..'),
   poweredByHeader: false,

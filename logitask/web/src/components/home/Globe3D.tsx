@@ -133,7 +133,7 @@ function Core() {
   return <mesh><sphereGeometry args={[R * 0.995, 96, 96]} /><primitive object={mat} attach="material" /></mesh>;
 }
 
-function Route({ to, index }: { to: (typeof CITIES)[number]; index: number }) {
+function Route({ to, index, dim }: { to: (typeof CITIES)[number]; index: number; dim: boolean }) {
   const curve = useMemo(() => arcCurve(toVec(HUB.lat, HUB.lng), toVec(to.lat, to.lng)), [to]);
   const pts = useMemo(() => curve.getPoints(90), [curve]);
   const line = useMemo(() => {
@@ -149,6 +149,7 @@ function Route({ to, index }: { to: (typeof CITIES)[number]; index: number }) {
   const delay = 0.6 + index * 0.18;
 
   useFrame(({ clock }) => {
+    (line.material as THREE.LineBasicMaterial).opacity = dim ? 0.18 : 0.55;
     const t = clock.getElapsedTime();
     // 1) marshrut chizig'i asta chiziladi
     const k = Math.min(1, Math.max(0, (t - delay) / 1.4));
@@ -195,14 +196,60 @@ function CityMarker({ lat, lng, hub }: { lat: number; lng: number; hub?: boolean
   );
 }
 
-/** Aylanish: avtomatik + sichqoncha bilan sudrash (inertsiya bilan) */
-function Earth({ reduced }: { reduced: boolean }) {
+/** Haqiqiy e'londagi yo'nalish: oltin yoy chiziladi va yuk shu yo'ldan yuradi */
+export type GlobeFocus = { key: string; from: { lat: number; lng: number; name: string }; to: { lat: number; lng: number; name: string } };
+
+function FocusRoute({ focus, reduced }: { focus: GlobeFocus; reduced: boolean }) {
+  const { curve, a, b, line } = useMemo(() => {
+    const a = toVec(focus.from.lat, focus.from.lng);
+    const b = toVec(focus.to.lat, focus.to.lng);
+    const curve = arcCurve(a, b);
+    const line = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 120, 0.011, 8, false),
+      new THREE.MeshBasicMaterial({ color: '#ffb845', toneMapped: false }),
+    );
+    return { curve, a, b, line };
+  }, [focus]);
+  useEffect(() => () => { line.geometry.dispose(); (line.material as THREE.Material).dispose(); }, [line]);
+  const cargo = useRef<THREE.Mesh>(null);
+  const born = useRef<number | null>(null);
+  useFrame(() => {
+    // Haqiqiy vaqt bo'yicha: kadrlar siyrak qurilmada ham chiziq 1.3 soniyada chiziladi
+    born.current ??= performance.now();
+    const age = (performance.now() - born.current) / 1000;
+    const k = reduced ? 1 : Math.min(1, age / 1.3);
+    const count = line.geometry.index!.count;
+    line.geometry.setDrawRange(0, Math.floor((k * count) / 48) * 48);
+    cargo.current?.position.copy(curve.getPointAt(reduced ? 0.5 : (age * 0.22) % 1));
+  });
+  return (
+    <group>
+      <primitive object={line} />
+      <mesh ref={cargo}><sphereGeometry args={[0.018, 16, 16]} /><meshBasicMaterial color="#ffffff" /></mesh>
+      <CityMarker lat={focus.from.lat} lng={focus.from.lng} />
+      <CityMarker lat={focus.to.lat} lng={focus.to.lng} />
+      <Label pos={a} text={focus.from.name} hub />
+      <Label pos={b} text={focus.to.name} />
+    </group>
+  );
+}
+
+/** Yo'nalish o'rtasini kameraga qaratadigan burchaklar */
+function facing(f: GlobeFocus) {
+  const v = toVec(f.from.lat, f.from.lng).add(toVec(f.to.lat, f.to.lng)).normalize();
+  // Markazdan biroz yuqoriga: sharning pastini qidiruv paneli yopib turadi
+  return { y: Math.atan2(-v.x, v.z) - 0.08, x: THREE.MathUtils.clamp(Math.atan2(v.y, Math.hypot(v.x, v.z)) - 0.32, -0.5, 1.0) };
+}
+
+/** Aylanish: tanlangan yo'nalishga buriladi + sichqoncha bilan sudrash (inertsiya bilan) */
+function Earth({ reduced, focus }: { reduced: boolean; focus: GlobeFocus | null }) {
   const group = useRef<THREE.Group>(null);
   const { gl } = useThree();
   const drag = useRef({ active: false, x: 0, y: 0, vx: 0, vy: 0 });
   // Markaziy Osiyo kameraga qaragan holda boshlanadi
   const base = useMemo(() => ({ y: 3.3, x: 0.6 }), []);
   const spin = useRef(0); // foydalanuvchi sudragan burchak
+  const aim = useRef({ ...base });
 
   useEffect(() => {
     const el = gl.domElement;
@@ -227,13 +274,17 @@ function Earth({ reduced }: { reduced: boolean }) {
     const t = performance.now() / 1000;
     // Markaziy Osiyo atrofida yengil tebranish — marshrutlar doim ko'rinib turadi
     const sway = reduced ? 0 : Math.sin(t * 0.16) * 0.38;
-    g.rotation.y = base.y + spin.current + sway;
+    const target = focus ? facing(focus) : base;
+    const k = reduced ? 1 : 1 - Math.exp(-Math.min(dt, 1) * 2.2);
+    const turn = target.y - aim.current.y;
+    aim.current.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * k; // eng qisqa tomonga buriladi
+    aim.current.x += (target.x - aim.current.x) * k;
+    g.rotation.y = aim.current.y + spin.current + (focus ? sway * 0.25 : sway);
     if (!d.active) spin.current *= 0.995; // sudrab qo'yilgan shar asta o'z joyiga qaytadi
-    void dt;
-    g.rotation.x = THREE.MathUtils.clamp(g.rotation.x + d.vy, -0.2, 1.0);
+    g.rotation.x = THREE.MathUtils.clamp(g.rotation.x + d.vy, -0.5, 1.0);
     d.vx *= d.active ? 0.5 : 0.94; d.vy *= d.active ? 0.5 : 0.9;
     // sudrash tugagach og'ish asta asl holatiga qaytadi
-    if (!d.active) g.rotation.x += (base.x - g.rotation.x) * 0.02;
+    if (!d.active) g.rotation.x += (aim.current.x - g.rotation.x) * 0.05;
   });
 
   const hubPos = useMemo(() => toVec(HUB.lat, HUB.lng), []);
@@ -241,16 +292,17 @@ function Earth({ reduced }: { reduced: boolean }) {
     <group ref={group} rotation={[base.x, base.y, 0]}>
       <Core />
       <LandDots />
-      {CITIES.map((c, i) => <Route key={c.name} to={c} index={i} />)}
-      {CITIES.map((c) => <CityMarker key={c.name} lat={c.lat} lng={c.lng} />)}
+      {CITIES.map((c, i) => <Route key={c.name} to={c} index={i} dim={!!focus} />)}
+      {focus && <FocusRoute key={focus.key} focus={focus} reduced={reduced} />}
+      {!focus && CITIES.map((c) => <CityMarker key={c.name} lat={c.lat} lng={c.lng} />)}
       <CityMarker lat={HUB.lat} lng={HUB.lng} hub />
-      <Label pos={hubPos} text={HUB.name} hub />
-      {CITIES.filter((c) => ['Moskva', 'Istanbul', 'Berlin', 'Dubay', 'Urumchi'].includes(c.name)).map((c) => <Label key={c.name} pos={toVec(c.lat, c.lng)} text={c.name} />)}
+      {!focus && <Label pos={hubPos} text={HUB.name} hub />}
+      {!focus && CITIES.filter((c) => ['Moskva', 'Istanbul', 'Berlin', 'Dubay', 'Urumchi'].includes(c.name)).map((c) => <Label key={c.name} pos={toVec(c.lat, c.lng)} text={c.name} />)}
     </group>
   );
 }
 
-export default function Globe3D({ className }: { className?: string }) {
+export default function Globe3D({ className, focus = null }: { className?: string; focus?: GlobeFocus | null }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   const [reduced, setReduced] = useState(false);
@@ -271,7 +323,7 @@ export default function Globe3D({ className }: { className?: string }) {
         style={{ touchAction: 'pan-y' }}
       >
         <Atmosphere />
-        <Earth reduced={reduced} />
+        <Earth reduced={reduced} focus={focus} />
       </Canvas>
     </div>
   );
