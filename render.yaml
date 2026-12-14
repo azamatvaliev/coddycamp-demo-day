@@ -1,0 +1,22 @@
+# Render.com Blueprint — bitta servis: Express API + React build
+services:
+  - type: web
+    name: logitask
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false        # MongoDB Atlas ulanish satri
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: CLIENT_URL
+        sync: false        # masalan https://logitask.onrender.com
+      - key: SEED_DEMO
+        value: "true"     # baza bo'sh bo'lsa demo akkaunt yaratiladi
