@@ -1,0 +1,96 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Sora:wght@500;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:2040px;background:#0f1115;font-family:Inter,sans-serif;color:#fff;padding:40px}
+h1{font-size:40px;font-weight:800;letter-spacing:-1px}h1+p{color:#9aa3ad;font-size:17px;margin:8px 0 30px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.col{border-radius:24px;overflow:hidden;background:#181b21;border:1px solid #262a31}
+.tag{display:flex;justify-content:space-between;align-items:center;padding:18px 22px}
+.tag b{font-size:22px}.tag span{font-size:13px;color:#9aa3ad;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.hero{height:560px;position:relative;overflow:hidden;padding:26px}
+.nav{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.nav .lg{font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center}
+.nav .lk{display:flex;gap:18px;opacity:.75}
+.hh{margin-top:54px;position:relative;z-index:2}
+.hh .k{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.hh h2{font-size:44px;line-height:1.05;margin:12px 0}
+.hh p{font-size:14px;opacity:.75;max-width:400px;line-height:1.5}
+.srch{margin-top:24px;border-radius:16px;padding:8px;display:grid;grid-template-columns:1fr 1fr auto;gap:6px;position:relative;z-index:2}
+.srch div{padding:10px 12px;border-radius:10px;font-size:12px}.srch div small{display:block;font-size:10px;opacity:.6;font-weight:700;letter-spacing:.6px;text-transform:uppercase}.srch div b{font-size:14px}
+.srch .go{display:grid;place-items:center;font-weight:700;padding:0 20px;font-size:14px}
+.stat{position:absolute;z-index:2;border-radius:14px;padding:12px 14px;font-size:12px}
+.stat b{display:block;font-size:22px}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);height:110px}
+.pal div{display:flex;flex-direction:column;justify-content:flex-end;padding:10px;font-size:11px;font-weight:700;font-family:ui-monospace,Menlo,monospace}
+.info{padding:20px 22px;display:grid;gap:14px;font-size:14px;line-height:1.55;color:#c9ced5}
+.info h4{color:#fff;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;opacity:.7}
+.type{display:flex;align-items:baseline;gap:14px}
+/* A */
+.A .hero{background:radial-gradient(120% 80% at 80% 0%,#1d2b4a 0%,#0b1426 55%,#070d1a 100%);color:#f7f3ea}
+.A .hh .k{color:#c9a45c}.A h2{font-family:'Playfair Display',serif;font-weight:700}.A h2 i{color:#c9a45c}
+.A .srch{background:rgba(247,243,234,.06);border:1px solid rgba(201,164,92,.35);backdrop-filter:blur(10px)}
+.A .srch div{background:rgba(255,255,255,.04)}.A .go{background:linear-gradient(135deg,#e2c27d,#b8893d);color:#0b1426;border-radius:10px}
+.A .gl{position:absolute;right:-60px;bottom:-40px;width:420px;height:420px;border-radius:50%;border:1px solid rgba(201,164,92,.25)}
+.A .gl:before{content:'';position:absolute;inset:40px;border-radius:50%;border:1px solid rgba(201,164,92,.18)}
+.A .gl:after{content:'';position:absolute;inset:90px;border-radius:50%;border:1px dashed rgba(201,164,92,.3)}
+.A .stat{right:30px;top:150px;background:rgba(11,20,38,.7);border:1px solid rgba(201,164,92,.4)}.A .stat b{color:#e2c27d;font-family:'Playfair Display'}
+/* B */
+.B .hero{background:#050b14;color:#fff}
+.B .au{position:absolute;inset:-20%;background:radial-gradient(40% 35% at 25% 20%,rgba(45,212,191,.45),transparent 70%),radial-gradient(35% 35% at 75% 30%,rgba(59,130,246,.5),transparent 70%),radial-gradient(40% 40% at 60% 85%,rgba(139,92,246,.35),transparent 70%);filter:blur(20px)}
+.B .gridl{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(transparent,#000 40%,transparent)}
+.B .hh .k{color:#5eead4}.B h2{font-family:Sora;font-weight:800;letter-spacing:-1.5px}
+.B h2 span{background:linear-gradient(90deg,#5eead4,#60a5fa,#a78bfa);-webkit-background-clip:text;color:transparent}
+.B .srch{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px)}
+.B .srch div{background:rgba(255,255,255,.05)}.B .go{background:linear-gradient(135deg,#2dd4bf,#3b82f6);border-radius:10px;box-shadow:0 0 30px rgba(45,212,191,.5)}
+.B svg.rt{position:absolute;right:10px;bottom:20px;z-index:1}
+.B .stat{right:26px;top:140px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px)}.B .stat b{color:#5eead4}
+/* C */
+.C .hero{background:#f8fafc;color:#0a2540}
+.C .mesh{position:absolute;right:-120px;top:-140px;width:560px;height:560px;background:conic-gradient(from 200deg,#ff6b4a,#ffb199,#7dd3fc,#0a2540,#ff6b4a);filter:blur(60px);opacity:.55;border-radius:50%}
+.C .hh .k{color:#ff6b4a}.C h2{font-family:Inter;font-weight:800;letter-spacing:-1.8px}
+.C .srch{background:#fff;box-shadow:0 20px 50px rgba(10,37,64,.15);border:1px solid #e6ebf1}
+.C .srch div{background:#f6f9fc}.C .go{background:#0a2540;color:#fff;border-radius:10px}
+.C .stat{right:26px;top:150px;background:#fff;box-shadow:0 14px 34px rgba(10,37,64,.15);color:#0a2540}.C .stat b{color:#ff6b4a}
+.C .nav .lk{opacity:.6}
+.note{margin-top:30px;color:#9aa3ad;font-size:14px}
+</style></head><body>
+<h1>LogiTask — premium dizayn yo'nalishlari</h1><p>Bittasini tanlang yoki aralashtiring. Ranglar, shrift va animatsiya kelishilgandan keyin to'liq dizayn chiziladi.</p>
+<div class="grid">
+
+<div class="col A"><div class="tag"><b>A · Midnight Gold</b><span>Hashamat · ishonch</span></div>
+ <div class="hero"><div class="gl"></div>
+  <div class="nav"><span class="lg">◆ LogiTask</span><span class="lk"><span>Yuklar</span><span>Transport</span><span>Narxlar</span></span></div>
+  <div class="hh"><div class="k">O'zbekiston · MDH · Yevropa</div><h2>Har bir yuk —<br><i>o'z yo'lini</i> topadi</h2><p>Tekshirilgan tashuvchilar va yuk egalari. Bepul, tez va xavfsiz.</p></div>
+  <div class="srch"><div><small>Qayerdan</small><b>Toshkent</b></div><div><small>Qayerga</small><b>Moskva</b></div><span class="go">Topish →</span></div>
+  <div class="stat"><b>1 248</b>faol yuk bugun</div></div>
+ <div class="pal"><div style="background:#0b1426">#0B1426</div><div style="background:#1d2b4a">#1D2B4A</div><div style="background:#c9a45c;color:#0b1426">#C9A45C</div><div style="background:#e2c27d;color:#0b1426">#E2C27D</div><div style="background:#f7f3ea;color:#0b1426">#F7F3EA</div></div>
+ <div class="info"><div><h4>Shrift</h4><div class="type"><span style="font-family:'Playfair Display';font-size:26px;color:#f7f3ea">Playfair</span><span>sarlavha</span><span style="font-size:20px;color:#f7f3ea">Inter</span><span>matn</span></div></div>
+  <div><h4>Animatsiya</h4>Oltin halqalar sekin aylanadi · sarlavha harflari yumshoq paydo bo'ladi · tugma ustida oltin "yaltirash" o'tadi · raqamlar sanab chiqadi</div>
+  <div><h4>Hissiyot</h4>Bank yoki premium avtosalon kabi: jiddiy, qimmat, ishonchli. Katta kompaniyalar va ekspeditorlarga yoqadi</div></div></div>
+
+<div class="col B"><div class="tag"><b>B · Aurora Ocean</b><span>Zamonaviy · "vau"</span></div>
+ <div class="hero"><div class="au"></div><div class="gridl"></div>
+  <svg class="rt" width="360" height="260" viewBox="0 0 360 260"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><path d="M20 230 C120 200 160 80 340 30" stroke="url(#g)" stroke-width="3" fill="none" stroke-dasharray="6 8"/><circle cx="20" cy="230" r="7" fill="#5eead4"/><circle cx="20" cy="230" r="18" fill="#5eead4" opacity=".2"/><circle cx="340" cy="30" r="7" fill="#a78bfa"/><circle cx="200" cy="120" r="5" fill="#fff"/><circle cx="200" cy="120" r="14" fill="#fff" opacity=".2"/></svg>
+  <div class="nav" style="position:relative;z-index:2"><span class="lg">▲ LogiTask</span><span class="lk"><span>Yuklar</span><span>Transport</span><span>Narxlar</span></span></div>
+  <div class="hh"><div class="k">● 312 kishi hozir onlayn</div><h2>Yuk va mashina.<br><span>Bir daqiqada.</span></h2><p>Yuzlab yo'nalishlar bo'ylab jonli e'lonlar — xaritada, real vaqtda.</p></div>
+  <div class="srch"><div><small>Qayerdan</small><b>Toshkent</b></div><div><small>Qayerga</small><b>Moskva</b></div><span class="go">Topish →</span></div>
+  <div class="stat"><b>+86</b>bugungi yangi e'lon</div></div>
+ <div class="pal"><div style="background:#050b14">#050B14</div><div style="background:#0f1b2d">#0F1B2D</div><div style="background:#2dd4bf;color:#050b14">#2DD4BF</div><div style="background:#3b82f6">#3B82F6</div><div style="background:#8b5cf6">#8B5CF6</div></div>
+ <div class="info"><div><h4>Shrift</h4><div class="type"><span style="font-family:Sora;font-size:26px;color:#fff;font-weight:800">Sora</span><span>sarlavha</span><span style="font-size:20px;color:#fff">Inter</span><span>matn</span></div></div>
+  <div><h4>Animatsiya</h4>Fonda "shimol yog'dusi" sekin oqadi · xaritada marshrut chiziqlari chiziladi va nuqtalar yuguradi · shisha kartochkalar sichqonchaga qarab 3D egiladi · tugma nur sochadi</div>
+  <div><h4>Hissiyot</h4>Kelajak, texnologiya, tezlik. Kirgan zahoti "vau" effekti. Yoshlar va IT-ga qiziquvchilarga yoqadi. Okean ranglaringiz davomi</div></div></div>
+
+<div class="col C"><div class="tag"><b>C · Pearl Ocean</b><span>Toza · eng tushunarli</span></div>
+ <div class="hero"><div class="mesh"></div>
+  <div class="nav" style="position:relative;z-index:2"><span class="lg">● LogiTask</span><span class="lk"><span>Yuklar</span><span>Transport</span><span>Narxlar</span></span></div>
+  <div class="hh"><div class="k">Bepul · 1 daqiqada</div><h2>Yukingizga mashina.<br>Mashinangizga yuk.</h2><p>Minglab tekshirilgan e'lonlar. Ro'yxatdan o'tmasdan qidiring.</p></div>
+  <div class="srch"><div><small>Qayerdan</small><b>Toshkent</b></div><div><small>Qayerga</small><b>Moskva</b></div><span class="go">Topish →</span></div>
+  <div class="stat"><b>12 daq</b>o'rtacha javob vaqti</div></div>
+ <div class="pal"><div style="background:#f8fafc;color:#0a2540">#F8FAFC</div><div style="background:#0a2540">#0A2540</div><div style="background:#0077b6">#0077B6</div><div style="background:#7dd3fc;color:#0a2540">#7DD3FC</div><div style="background:#ff6b4a">#FF6B4A</div></div>
+ <div class="info"><div><h4>Shrift</h4><div class="type"><span style="font-size:26px;color:#fff;font-weight:800">Inter</span><span>sarlavha va matn</span></div></div>
+  <div><h4>Animatsiya</h4>Rangli gradient "bulut" sekin suzadi · bo'limlar aylantirganda yumshoq ko'tarilib chiqadi · kartochkalar ko'tariladi · tugma bosilganda to'lqin effekti</div>
+  <div><h4>Hissiyot</h4>Stripe va Apple kabi toza, yorug', tinch. O'qish eng oson. Haydovchilar va keksa foydalanuvchilar uchun eng tushunarli</div></div></div>
+</div>
+<p class="note">Barcha nomlar, raqamlar va matnlar namuna. Dizayn tasdiqlangach to'liq ekranlar (kompyuter, planshet, telefon) chiziladi, keyin kod yoziladi.</p>
+</body></html>

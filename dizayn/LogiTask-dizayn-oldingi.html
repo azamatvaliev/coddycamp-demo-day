@@ -1,0 +1,865 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LogiTask — Dizayn</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800&family=Roboto:wght@400;500;700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,sans-serif;background:#e9eef3;color:#0a0a0a;font-size:14px;-webkit-font-smoothing:antialiased}
+.ic{flex-shrink:0;vertical-align:middle}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font:inherit;color:inherit}
+
+/* ===== Asbob paneli (dizayn muharriri) ===== */
+.tb{position:sticky;top:0;z-index:50;background:#0a0a0a;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+.tb .brand{font-weight:800;display:flex;align-items:center;gap:8px;margin-right:8px}
+.tb .brand i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#0077b6,#00b4d8);display:grid;place-items:center;font-style:normal}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button,.tseg button{padding:7px 12px;border-radius:8px;color:#bfc7d0;font-weight:600;font-size:13px}
+.tabs button.on,.tseg button.on{background:#fff;color:#0a0a0a}
+.tseg{display:flex;background:#1d1d1d;border-radius:10px;padding:3px}
+.tb .sp{flex:1}
+.tbtn{display:inline-flex;gap:6px;align-items:center;padding:8px 12px;border-radius:9px;background:#1d1d1d;color:#fff;font-weight:600;font-size:13px}
+.tbtn.on{background:#00b4d8;color:#0a0a0a}
+.tbtn.pri{background:#0077b6}
+.layout{display:flex;align-items:flex-start}
+.panel{width:290px;flex-shrink:0;background:#fff;border-right:1px solid #dde3ea;height:calc(100vh - 52px);position:sticky;top:52px;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:18px;font-size:13px}
+.panel.hide{display:none}
+.panel h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{padding:7px 10px;border-radius:8px;border:1px solid #dde3ea;font-weight:600;font-size:12.5px;display:flex;align-items:center;gap:6px}
+.opts button.on{border-color:#0077b6;background:#e6f3fb;color:#0077b6}
+.sw{width:16px;height:16px;border-radius:5px;border:1px solid rgba(0,0,0,.15)}
+.crow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.crow input[type=color]{width:38px;height:30px;border:1px solid #dde3ea;border-radius:8px;padding:2px;background:#fff}
+.crow span{flex:1;font-weight:600}
+.crow code{font-size:11.5px;color:#667085}
+.panel input[type=range]{width:100%}
+.hint{background:#f4f7fa;border-radius:10px;padding:10px 12px;line-height:1.55;color:#475467}
+.hint b{color:#0a0a0a}
+.stage{flex:1;padding:28px;display:flex;justify-content:center;min-width:0;overflow:auto}
+.zoomwrap{transform-origin:top center}
+
+/* ===== Qurilma ===== */
+.device{--p:#0077b6;--p2:#023e8a;--a:#00b4d8;--ink:#0a0a0a;--r:14px;--g:1;
+ --bg:#f5f8fb;--surf:#fff;--surf2:#f1f6fa;--bd:#e1e8ef;--tx:#0a0a0a;--mu:#5f6b7a;--ok:#16a34a;--warn:#d97706;--red:#dc2626;
+ --pl:color-mix(in srgb,var(--p) 10%,var(--surf));
+ container-type:inline-size;container-name:dev;width:1440px;background:var(--bg);color:var(--tx);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(10,10,10,.18);font-family:var(--font,Inter),system-ui,sans-serif;position:relative}
+.device[data-theme=dark]{--bg:#0a0a0a;--surf:#141618;--surf2:#1b1e21;--bd:#2a2e33;--tx:#f4f6f8;--mu:#9aa3ad;--pl:color-mix(in srgb,var(--p) 22%,var(--surf))}
+.device[data-device=phone]{width:390px;border-radius:46px;border:12px solid #0a0a0a;box-shadow:0 30px 80px rgba(10,10,10,.3),0 0 0 2px #333}
+.device[data-device=phone]:before{content:'';position:sticky;display:block;top:0;margin:0 auto -30px;width:120px;height:30px;background:#0a0a0a;border-radius:0 0 18px 18px;z-index:30}
+.screen{display:none}.screen.on{display:block;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.device[data-anim=off] *,.device[data-anim=off] *:before,.device[data-anim=off] *:after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.device *{animation:none!important;transition:none!important}}
+
+/* Tahrirlash rejimi */
+body.editing .device [contenteditable]:hover{outline:2px dashed var(--a);outline-offset:2px;cursor:text}
+body.editing .device [contenteditable]:focus{outline:2px solid var(--p);outline-offset:2px}
+body.editing .device *:hover{cursor:text}
+
+/* ===== Sayt elementlari ===== */
+.d .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:calc(10px*var(--g)) 18px;border-radius:calc(var(--r)*.75);font-weight:700;border:1px solid var(--bd);background:var(--surf);color:var(--tx);white-space:nowrap;transition:transform .18s,box-shadow .18s,background .18s}
+.d .btn:hover{transform:translateY(-1px)}
+.d .btn.p{background:var(--p);border-color:var(--p);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--p) 30%,transparent)}
+.d .btn.p:hover{box-shadow:0 10px 22px color-mix(in srgb,var(--p) 40%,transparent)}
+.d .btn.a{background:linear-gradient(135deg,var(--p),var(--a));border:none;color:#fff}
+.d .btn.k{background:var(--ink);border-color:var(--ink);color:#fff}
+.device[data-theme=dark] .btn.k{background:#fff;color:#0a0a0a;border-color:#fff}
+.d .btn.sm{padding:7px 12px;font-size:13px}
+.d .btn.lg{padding:14px 26px;font-size:15.5px}
+.d .card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);transition:transform .2s,box-shadow .2s,border-color .2s}
+.d .hov:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(10,10,10,.08);border-color:color-mix(in srgb,var(--p) 35%,var(--bd))}
+.d .mu{color:var(--mu)}
+.d .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--pl);color:var(--p);white-space:nowrap}
+.d .chip.ok{background:color-mix(in srgb,var(--ok) 12%,var(--surf));color:var(--ok)}
+.d .chip.n{background:var(--surf2);color:var(--mu)}
+.d .chip.w{background:color-mix(in srgb,var(--warn) 14%,var(--surf));color:var(--warn)}
+.d .h2{font-size:24px;font-weight:800;letter-spacing:-.5px}
+.d .stars{display:inline-flex;gap:1px;color:#f5a400}
+.d .ver{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--p);color:#fff;vertical-align:-2px}
+.d .av{border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex-shrink:0;background:linear-gradient(135deg,var(--a),var(--p))}
+.d .wrap{padding:0 56px}
+.d .sec{padding:calc(36px*var(--g)) 56px 0}
+
+/* Header */
+.d .hdr{background:var(--surf);border-bottom:1px solid var(--bd);height:70px;display:flex;align-items:center;gap:30px;padding:0 56px;position:relative;z-index:5}
+.d .logo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:600;letter-spacing:-.4px}
+.d .logo .mk{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--p),var(--a));display:grid;place-items:center;color:#fff}
+.d .logo b{color:var(--p);font-weight:800}
+.d .nav{display:flex;gap:4px;flex:1}
+.d .nav a{padding:9px 14px;border-radius:9px;color:var(--mu);font-weight:600;display:flex;gap:7px;align-items:center;position:relative}
+.d .nav a.on{color:var(--p);background:var(--pl)}
+.d .nav a i{font-style:normal;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;border-radius:9px;padding:1px 6px}
+.d .hr{display:flex;gap:10px;align-items:center}
+.d .lang{display:flex;border:1px solid var(--bd);border-radius:9px;overflow:hidden;font-size:12.5px;font-weight:700}
+.d .lang span{padding:6px 10px;color:var(--mu)}.d .lang .on{background:var(--ink);color:#fff}
+.device[data-theme=dark] .lang .on{background:#fff;color:#0a0a0a}
+.d .burger,.d .tabbar{display:none}
+
+/* Hero foni variantlari */
+.d .hero{position:relative;overflow:hidden;--htx:var(--tx);color:var(--htx)}
+.device[data-hero=white] .hero{background:var(--surf)}
+.device[data-hero=tint] .hero{background:linear-gradient(180deg,var(--pl),var(--bg))}
+.device[data-hero=grad] .hero{background:linear-gradient(120deg,var(--p2),var(--p) 55%,var(--a));--htx:#fff}
+.device[data-hero=black] .hero{background:#0a0a0a;--htx:#fff}
+.device[data-hero=waves] .hero{background:linear-gradient(160deg,var(--p2),var(--p));--htx:#fff}
+.device[data-hero=truck] .hero{background:linear-gradient(180deg,#023e8a 0%,#0077b6 60%,#48cae4 100%);--htx:#fff}
+.device[data-hero=custom] .hero{background:linear-gradient(rgba(10,10,10,.55),rgba(10,10,10,.55)),var(--himg,#333) center/cover;--htx:#fff}
+.d .hero .waves,.d .hero .scene{display:none;position:absolute;inset:0;pointer-events:none}
+.device[data-hero=waves] .hero .waves{display:block}
+.device[data-hero=truck] .hero .scene{display:block}
+.d .waves svg{position:absolute;bottom:0;left:0;width:200%;height:100%;animation:wave 18s linear infinite}
+@keyframes wave{to{transform:translateX(-50%)}}
+.d .scene .road{position:absolute;left:0;right:0;bottom:0;height:70px;background:#1b2533}
+.d .scene .road:before{content:'';position:absolute;left:0;right:0;top:32px;height:5px;background:repeating-linear-gradient(90deg,#f5f5f5 0 40px,transparent 40px 80px)}
+.d .scene .hills{position:absolute;left:0;right:0;bottom:70px;height:120px}
+.d .truckrun{position:absolute;bottom:22px;left:-200px;animation:drive 14s linear infinite}
+.device[data-anim=off] .truckrun{left:62%}
+@keyframes drive{to{left:110%}}
+.d .hin{position:relative;z-index:2;padding:calc(54px*var(--g)) 56px calc(90px*var(--g))}
+.device[data-hero=truck] .hin{padding-bottom:150px}
+.d .hero h1{font-size:46px;line-height:1.08;letter-spacing:-1.5px;font-weight:800;max-width:820px}
+.d .hero .lead{font-size:17px;opacity:.85;margin-top:12px;max-width:640px;line-height:1.5}
+.d .proof{display:flex;gap:22px;margin-top:18px;font-weight:600;font-size:14px;opacity:.95}
+.d .proof span{display:flex;gap:8px;align-items:center}
+.d .live{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+
+/* Qidiruv paneli */
+.d .sp{margin-top:26px;background:var(--surf);color:var(--tx);border-radius:calc(var(--r) + 4px);padding:14px;box-shadow:0 24px 60px rgba(10,10,10,.18);max-width:1328px}
+.d .sptabs{display:flex;gap:6px;margin-bottom:12px}
+.d .sptabs span{display:flex;gap:8px;align-items:center;padding:10px 16px;border-radius:10px;font-weight:700;color:var(--mu)}
+.d .sptabs .on{background:var(--ink);color:#fff}
+.device[data-theme=dark] .sptabs .on{background:#fff;color:#0a0a0a}
+.d .sprow{display:grid;grid-template-columns:1.35fr 44px 1.35fr .9fr 1fr;gap:8px;align-items:center}
+.d .sprow2{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr auto;gap:8px;margin-top:8px;align-items:center}
+.d .f{border:1px solid var(--bd);border-radius:calc(var(--r)*.8);padding:8px 13px;display:flex;gap:10px;align-items:center;background:var(--surf);position:relative;min-width:0}
+.d .f small{display:block;font-size:10.5px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.4px}
+.d .f b,.d .f input{font-size:14.5px;font-weight:700;border:none;outline:none;background:none;width:100%;padding:0}
+.d .f .ic{color:var(--p)}
+.d .f .rad{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--p);background:var(--pl);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.d .swp{width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);display:grid;place-items:center;color:var(--p);background:var(--surf);transition:transform .3s}
+.d .swp:hover{transform:rotate(180deg)}
+.d .sprow2 .btn{height:54px;padding:0 30px;font-size:15.5px}
+.d .ac{position:absolute;left:-1px;right:-1px;top:calc(100% + 6px);background:var(--surf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 18px 40px rgba(10,10,10,.14);z-index:20;padding:6px;display:none;animation:dropIn .18s ease}
+.d .ac.open{display:block}
+@keyframes dropIn{from{opacity:0;transform:translateY(-4px)}}
+.d .ac div{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;font-weight:600}
+.d .ac div:first-child,.d .ac div:hover{background:var(--pl)}
+.d .ac small{margin-left:auto;color:var(--mu);font-size:11.5px}
+
+/* E'lonlar ro'yxati */
+.d .lh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px}
+.d .vseg{display:flex;background:var(--surf);border:1px solid var(--bd);border-radius:10px;padding:3px}
+.d .vseg button{padding:7px 12px;border-radius:8px;font-weight:700;font-size:13px;color:var(--mu);display:flex;gap:6px;align-items:center}
+.d .vseg button.on{background:var(--ink);color:#fff}
+.device[data-theme=dark] .vseg button.on{background:#fff;color:#0a0a0a}
+.d .thead{display:grid;grid-template-columns:var(--cols);gap:14px;padding:0 18px 8px;font-size:11.5px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.4px}
+.d .listing{--cols:84px 1.6fr 1.2fr .9fr 1fr 1.25fr 170px;position:relative}
+.d .rows{display:flex;flex-direction:column;gap:calc(8px*var(--g))}
+.d .row{display:grid;grid-template-columns:var(--cols);gap:14px;align-items:center;padding:calc(13px*var(--g)) 18px}
+.d .row.new{animation:slideIn .5s ease,glow 2.4s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(-14px)}}
+@keyframes glow{0%,40%{box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 55%,transparent);background:color-mix(in srgb,var(--a) 8%,var(--surf))}}
+.d .dt b{font-size:15px;display:block}.d .dt small{color:var(--mu);font-size:11.5px;font-weight:600}
+.d .rt{font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.d .rt .ic{color:var(--a)}
+.d .rt small{font-weight:700;font-size:10.5px;color:var(--mu);border:1px solid var(--bd);border-radius:4px;padding:0 4px}
+.d .sub{font-size:12.5px;color:var(--mu);margin-top:3px;display:flex;gap:6px;align-items:center}
+.d .cg b{display:block;font-size:14px}.d .cg span{font-size:12.5px;color:var(--mu)}
+.d .pr b{font-size:16.5px;font-weight:800;color:var(--p2);display:block}
+.device[data-theme=dark] .pr b{color:var(--a)}
+.d .pr span{font-size:12px;color:var(--mu)}
+.d .co{display:flex;gap:9px;align-items:center}.d .co b{font-size:13.5px;display:block}.d .co .rl{font-size:12px;color:var(--mu)}
+.d .acts{display:flex;gap:6px;justify-content:flex-end}
+.d .ib{width:36px;height:36px;border-radius:10px;border:1px solid var(--bd);display:grid;place-items:center;color:var(--mu);background:var(--surf);transition:color .15s,border-color .15s}
+.d .ib:hover{color:var(--p);border-color:var(--p)}
+.d .ib.tg{color:#229ed9}
+.d .lock{font-size:12px;color:var(--mu);display:flex;gap:5px;align-items:center}
+/* Kartochka ko'rinishi */
+.d .listing[data-view=cards] .thead{display:none}
+.d .listing[data-view=cards] .rows{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.d .listing[data-view=cards] .row{grid-template-columns:1fr auto;grid-template-areas:"dt pr" "rt rt" "cg cg" "bd bd" "co co" "acts acts";gap:10px;padding:18px}
+.d .listing[data-view=cards] .dt{grid-area:dt}.d .listing[data-view=cards] .rt-c{grid-area:rt}.d .listing[data-view=cards] .cg{grid-area:cg}
+.d .listing[data-view=cards] .bd{grid-area:bd}.d .listing[data-view=cards] .pr{grid-area:pr;text-align:right}.d .listing[data-view=cards] .co{grid-area:co;border-top:1px solid var(--bd);padding-top:10px}
+.d .listing[data-view=cards] .acts{grid-area:acts;justify-content:stretch}.d .listing[data-view=cards] .acts .btn{flex:1}
+.d .listing[data-view=cards] .rt{font-size:18px}
+/* Skelet */
+.d .skel{display:none;flex-direction:column;gap:8px}
+.d .listing.loading .rows{display:none}.d .listing.loading .skel{display:flex}
+.d .sk{height:64px;border-radius:var(--r);background:linear-gradient(90deg,var(--surf) 25%,var(--surf2) 50%,var(--surf) 75%);background-size:200% 100%;animation:shim 1.2s infinite;border:1px solid var(--bd)}
+@keyframes shim{to{background-position:-200% 0}}
+
+/* Bloklar */
+.d .routes{display:flex;flex-wrap:wrap;gap:10px}
+.d .routes a{display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--surf);font-weight:700}
+.d .routes a span{color:var(--mu);font-weight:600;font-size:12.5px}
+.d .ref{margin:calc(36px*var(--g)) 56px 0;border-radius:calc(var(--r) + 8px);background:var(--ink);color:#fff;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:30px 36px;position:relative;overflow:hidden}
+.d .ref:after{content:'';position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(var(--a),transparent 70%);opacity:.35}
+.d .ref h3{font-size:24px;letter-spacing:-.5px}
+.d .ref p{opacity:.75;margin-top:6px;max-width:620px;line-height:1.5}
+.d .code{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.35);padding:12px 16px;border-radius:12px;font-weight:800;letter-spacing:2px;font-size:18px;position:relative;z-index:1}
+.d .ftr{background:var(--ink);color:#a3acb6;margin-top:calc(40px*var(--g));padding:32px 56px 24px}
+.device[data-theme=dark] .ftr{background:#000;border-top:1px solid var(--bd)}
+.d .ftr .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px}
+.d .ftr h5{color:#fff;font-size:14px;margin-bottom:10px}
+.d .ftr p,.d .ftr a{display:block;font-size:13px;margin-bottom:7px;line-height:1.5}
+.d .ftr .bot{border-top:1px solid #222;margin-top:20px;padding-top:16px;display:flex;justify-content:space-between;font-size:12.5px}
+
+/* Forma */
+.d .form-grid{display:grid;grid-template-columns:1fr 400px;gap:24px;padding:28px 56px 0;align-items:start}
+.d .fs{padding:22px;margin-bottom:16px}
+.d .fs h3{font-size:16px;display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.d .fs h3 .n{width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px}
+.device[data-theme=dark] .fs h3 .n{background:#fff;color:#0a0a0a}
+.d .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.d .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.d .fld{display:flex;flex-direction:column;gap:6px}
+.d .fld label{font-size:12.5px;font-weight:700}
+.d .fld label em{color:var(--red);font-style:normal}
+.d .inp{border:1px solid var(--bd);border-radius:calc(var(--r)*.75);padding:11px 13px;background:var(--surf);font-weight:600;display:flex;gap:8px;align-items:center;min-height:44px}
+.d .inp.focus{border-color:var(--p);box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 15%,transparent)}
+.d .inp .ph{color:var(--mu);font-weight:500}
+.d .pills{display:flex;flex-wrap:wrap;gap:8px}
+.d .pills span{padding:8px 13px;border-radius:999px;border:1px solid var(--bd);font-weight:600;font-size:13px;background:var(--surf)}
+.d .pills .on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.device[data-theme=dark] .pills .on{background:#fff;color:#0a0a0a}
+.d .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.d .mode{padding:14px 16px;border:2px solid var(--bd);border-radius:var(--r);display:flex;gap:12px;align-items:center;background:var(--surf)}
+.d .mode.on{border-color:var(--p);background:var(--pl)}
+.d .mode b{display:block}.d .mode small{color:var(--mu)}
+.d .sticky{position:sticky;top:20px}
+.d .tip{display:flex;gap:10px;padding:12px 14px;border-radius:12px;background:var(--surf2);font-size:13px;line-height:1.5;margin-top:12px}
+
+/* E'lon sahifasi */
+.d .crumb{padding:18px 56px 0;color:var(--mu);font-size:13px;display:flex;gap:8px;align-items:center}
+.d .det{display:grid;grid-template-columns:1fr 380px;gap:24px;padding:16px 56px 0;align-items:start}
+.d .dh{padding:24px;display:grid;grid-template-columns:1fr auto;gap:16px}
+.d .tl{display:grid;grid-template-columns:18px 1fr;gap:4px 12px;align-items:center}
+.d .dot{width:14px;height:14px;border-radius:50%;border:3px solid var(--p);background:var(--surf);justify-self:center}
+.d .dot.e{background:var(--p)}
+.d .vl{width:2px;height:22px;background:repeating-linear-gradient(var(--bd) 0 4px,transparent 4px 8px);justify-self:center}
+.d .city{font-size:22px;font-weight:800;letter-spacing:-.4px}.d .city small{font-size:13px;color:var(--mu);font-weight:600;margin-left:8px}
+.d .params{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.d .params div{background:var(--surf2);border-radius:12px;padding:12px 14px}
+.d .params span{font-size:12px;color:var(--mu);font-weight:600}.d .params b{display:block;font-size:15px;margin-top:2px}
+.d .mapbox{margin-top:16px;border-radius:var(--r);overflow:hidden;border:1px solid var(--bd)}
+.d .rv{padding:14px 0;border-top:1px solid var(--bd)}
+.d .bars{display:flex;flex-direction:column;gap:6px}
+.d .br{display:grid;grid-template-columns:34px 1fr 34px;gap:8px;align-items:center;font-size:12px;color:var(--mu);font-weight:600}
+.d .br i{height:7px;border-radius:4px;background:var(--surf2);display:block;overflow:hidden}.d .br i b{display:block;height:100%;background:#f5a400}
+
+/* Auth */
+.d .auth{display:grid;grid-template-columns:1fr 1fr;min-height:880px}
+.d .abrand{background:linear-gradient(150deg,var(--p2),var(--p) 55%,var(--a));color:#fff;padding:56px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.d .abrand h2{font-size:40px;line-height:1.1;letter-spacing:-1.2px;margin-top:60px}
+.d .abrand p{opacity:.88;font-size:16px;margin-top:14px;max-width:460px;line-height:1.5}
+.d .abrand ul{list-style:none;margin-top:26px;display:flex;flex-direction:column;gap:12px;font-weight:600}
+.d .abrand li{display:flex;gap:10px;align-items:center}
+.d .aform{display:grid;place-items:center;padding:40px;background:var(--bg)}
+.d .acard{width:440px;padding:32px;border-radius:calc(var(--r) + 8px)}
+.d .atabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid var(--bd);margin-bottom:20px}
+.d .atabs span{text-align:center;padding:12px;font-weight:700;color:var(--mu);margin-bottom:-2px}
+.d .atabs .on{color:var(--tx);border-bottom:2px solid var(--p)}
+.d .meth{display:grid;grid-template-columns:1fr 1fr;background:var(--surf2);border-radius:12px;padding:4px;margin-bottom:18px}
+.d .meth span{display:flex;gap:7px;align-items:center;justify-content:center;padding:9px;border-radius:9px;font-weight:700;color:var(--mu)}
+.d .meth .on{background:var(--surf);color:var(--tx);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.d .otp{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.d .otp span{height:54px;border:1px solid var(--bd);border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:800;background:var(--surf)}
+.d .otp .cur{border-color:var(--p);box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 15%,transparent)}
+.d .otp .cur:after{content:'';width:2px;height:24px;background:var(--p);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* Chat */
+.d .chat{display:grid;grid-template-columns:340px 1fr;height:820px;border-bottom:1px solid var(--bd)}
+.d .cl{background:var(--surf);border-right:1px solid var(--bd)}
+.d .cv{display:flex;gap:11px;padding:14px 18px;border-bottom:1px solid var(--bd);align-items:flex-start}
+.d .cv.on{background:var(--pl);box-shadow:inset 3px 0 0 var(--p)}
+.d .cv .t{flex:1;min-width:0}.d .cv p{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.d .cnt{background:var(--p);color:#fff;border-radius:9px;min-width:18px;height:18px;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.d .cm{display:flex;flex-direction:column;background:var(--bg)}
+.d .chd{background:var(--surf);border-bottom:1px solid var(--bd);padding:12px 22px;display:flex;gap:12px;align-items:center}
+.d .ctx{background:var(--surf);border-bottom:1px solid var(--bd);padding:10px 22px;display:flex;gap:10px;align-items:center;font-size:13px}
+.d .msgs{flex:1;padding:22px 26px;display:flex;flex-direction:column;gap:12px}
+.d .b{max-width:60%;padding:11px 15px;border-radius:18px;font-size:14.5px;line-height:1.5}
+.d .b.in{background:var(--surf);border:1px solid var(--bd);border-bottom-left-radius:6px}
+.d .b.out{background:var(--p);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.d .b small{display:block;text-align:right;font-size:10.5px;opacity:.6;margin-top:2px}
+.d .typing{display:flex;gap:4px;padding:14px 16px;background:var(--surf);border:1px solid var(--bd);border-radius:18px;border-bottom-left-radius:6px;width:fit-content}
+.d .typing i{width:7px;height:7px;border-radius:50%;background:var(--mu);animation:tdot 1.2s infinite}
+.d .typing i:nth-child(2){animation-delay:.15s}.d .typing i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+.d .cin{background:var(--surf);border-top:1px solid var(--bd);padding:14px 22px;display:flex;gap:10px;align-items:center}
+.d .cin .box{flex:1;border:1px solid var(--bd);background:var(--surf2);border-radius:12px;padding:12px 14px;color:var(--mu)}
+.d .send{width:46px;height:46px;border-radius:12px;background:var(--p);color:#fff;display:grid;place-items:center}
+
+/* Mening e'lonlarim */
+.d .my{display:grid;grid-template-columns:1fr 340px;gap:24px;padding:24px 56px 0;align-items:start}
+.d .mtabs{display:flex;gap:6px;margin-bottom:14px}
+.d .mtabs span{padding:9px 16px;border-radius:999px;font-weight:700;border:1px solid var(--bd);background:var(--surf);color:var(--mu)}
+.d .mtabs .on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.device[data-theme=dark] .mtabs .on{background:#fff;color:#0a0a0a}
+.d .ml{padding:18px;margin-bottom:12px;display:grid;grid-template-columns:1fr auto;gap:12px}
+.d .life{height:6px;border-radius:3px;background:var(--surf2);overflow:hidden;margin-top:6px}.d .life i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--a));border-radius:3px}
+.d .stats{display:flex;gap:16px;font-size:13px;color:var(--mu);font-weight:600;margin-top:10px}
+.d .stats span{display:flex;gap:6px;align-items:center}
+
+/* ===== Faqat telefon/planshet elementlari (kompyuterda yashirin) ===== */
+.d .only-m,.d .only-mt,.d .msheet{display:none}
+
+/* ===== Qurilma ramkalari: haqiqiy ekran o'lchami, ichida aylantirish ===== */
+.device[data-device=phone],.device[data-device=tablet]{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.device[data-device=phone]::-webkit-scrollbar,.device[data-device=tablet]::-webkit-scrollbar{display:none}
+.device[data-device=phone]{height:868px}
+.device[data-device=tablet]{width:848px;height:1208px;border-radius:36px;border:14px solid #0a0a0a;box-shadow:0 30px 80px rgba(10,10,10,.3),0 0 0 2px #333}
+
+/* ===== PLANSHET (701–1100 px) ===== */
+@container dev (min-width:701px) and (max-width:1100px){
+ .d .hdr{position:sticky;top:0;padding:0 28px;gap:16px}
+ .d .nav{gap:0}.d .nav a{padding:8px 9px;font-size:13.5px;white-space:nowrap}.d .nav a .ic{display:none}.d .hdr{gap:12px}.d .hr{gap:8px}.d .hr .btn{padding:8px 12px}
+ .d .hr .lang,.d .hr .hide-m{display:none}
+ .d .wrap,.d .sec{padding-left:28px;padding-right:28px}
+ .d .hin{padding:40px 28px 70px}
+ .device[data-hero=truck] .hin{padding-bottom:130px}
+ .d .hero h1{font-size:36px}
+ .d .sprow{grid-template-columns:1fr 44px 1fr}
+ .d .sprow>:nth-child(5){grid-column:2/4}
+ .d .sprow2{grid-template-columns:1fr 1fr}
+ .d .sprow2 .btn{grid-column:1/-1}
+ .d .thead,.d .vseg,.d .lock{display:none}
+ .d .listing .rows{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ .d .listing .row{grid-template-columns:1fr auto;grid-template-areas:"rt rt" "dt pr" "cg bd" "co acts";gap:10px 12px;padding:16px}
+ .d .listing .rt-c{grid-area:rt}.d .listing .dt{grid-area:dt}.d .listing .cg{grid-area:cg}.d .listing .bd{grid-area:bd;justify-self:end}
+ .d .listing .pr{grid-area:pr;text-align:right}.d .listing .co{grid-area:co;border-top:1px solid var(--bd);padding-top:10px}
+ .d .listing .acts{grid-area:acts;align-self:end}
+ .d .listing .rt{font-size:17px}
+ .d .ref{margin:28px 28px 0}
+ .d .ftr{padding:28px}.d .ftr .cols{grid-template-columns:1fr 1fr}
+ .d .form-grid,.d .det,.d .my{grid-template-columns:1fr;padding:22px 28px 0}
+ .d .crumb{padding:16px 28px 0}
+ .d .sticky{position:static}
+ .d .chat{grid-template-columns:300px 1fr;height:1040px}
+ .d .auth{grid-template-columns:1fr;min-height:1180px}
+ .d .abrand{min-height:0;padding:40px}.d .abrand h2{margin-top:24px;font-size:32px}.d .abrand .road2{display:none}
+ .d .aform{align-items:start;padding:40px}
+ .d .only-mt{display:flex}
+}
+
+/* ===== TELEFON (≤700 px) ===== */
+@container dev (max-width:700px){
+ .d .wrap,.d .sec{padding-left:16px;padding-right:16px}
+ .d .sec{padding-top:22px}
+ /* Header: status-bar joyi + yopishqoq */
+ .d .hdr{position:sticky;top:0;padding:30px 16px 0;height:88px;gap:8px}
+ .d .nav,.d .hr .lang,.d .hr .btn,.d .hr .hide-m{display:none}
+ .d .hr{gap:8px;margin-left:auto}.d .hr .av{width:36px!important;height:36px!important;font-size:12.5px!important}
+ .d .ib{width:40px;height:40px;border-radius:12px}
+ .d .logo{font-size:18px}.d .logo .mk{width:34px;height:34px}
+ .d .only-m{display:flex}.d .only-mt{display:flex}
+ .d .hide-m{display:none!important}
+ .d .h2{font-size:20px}
+
+ /* Hero */
+ .d .hin{padding:20px 16px 22px}
+ .device[data-hero=truck] .hin{padding-bottom:96px}
+ .d .scene .road{height:54px}.d .scene .road:before{top:24px}.d .scene .hills{bottom:54px;height:70px}
+ .d .truckrun{bottom:14px;transform:scale(.7);transform-origin:left bottom}
+ .d .hero h1{font-size:26px;letter-spacing:-.7px;line-height:1.15}
+ .d .hero .lead{display:none}
+ .d .proof{gap:14px;font-size:12px;margin-top:10px;flex-wrap:wrap}
+ .d .proof span:nth-child(3){display:none}
+ .d .sp{display:none}
+
+ /* Mobil qidiruv */
+ .d .msearch{display:block;margin-top:16px;background:var(--surf);color:var(--tx);border-radius:20px;padding:10px;box-shadow:0 18px 40px rgba(10,10,10,.2)}
+ .d .mseg{display:grid;grid-template-columns:1fr 1fr;background:var(--surf2);border-radius:12px;padding:3px;margin-bottom:10px}
+ .d .mseg span{display:flex;gap:6px;align-items:center;justify-content:center;padding:10px;border-radius:10px;font-weight:700;font-size:13.5px;color:var(--mu)}
+ .d .mseg .on{background:var(--ink);color:#fff}
+ .device[data-theme=dark] .mseg .on{background:#fff;color:#0a0a0a}
+ .d .mroute{border:1px solid var(--bd);border-radius:14px;position:relative}
+ .d .mroute .f{border:none;border-radius:0;padding:12px 14px;min-height:58px}
+ .d .mroute .f+.f{border-top:1px solid var(--bd)}
+ .d .mroute .swp{position:absolute;right:14px;top:50%;transform:translateY(-50%) rotate(90deg);width:38px;height:38px;z-index:2;box-shadow:0 4px 10px rgba(10,10,10,.08)}
+ .d .mrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+ .d .mrow .f{min-height:54px}
+ .d .msearch>.btn{width:100%;height:52px;margin-top:10px;font-size:15.5px;border-radius:14px}
+ .d .mchips{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 0;padding:0 16px 2px;scrollbar-width:none}
+ .d .mchips::-webkit-scrollbar{display:none}
+ .d .mchips span{flex-shrink:0;display:flex;gap:6px;align-items:center;padding:9px 13px;border-radius:999px;font-weight:600;font-size:13px;background:rgba(255,255,255,.14);color:var(--htx);border:1px solid rgba(255,255,255,.25)}
+ .device[data-hero=white] .mchips span,.device[data-hero=tint] .mchips span{background:var(--surf);border-color:var(--bd)}
+ .d .mchips span.on{background:#fff;color:#0a0a0a;border-color:#fff}
+ .d .mchips b{background:var(--p);color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
+
+ /* Natijalar paneli */
+ .d .lh{position:sticky;top:88px;z-index:4;background:var(--bg);margin:0 -16px 10px;padding:10px 16px;border-bottom:1px solid var(--bd)}
+ .d .lh .h2{font-size:17px}.d .lh .mu{font-size:12.5px}
+ .d .vseg,.d .lock{display:none!important}
+ .d .msort{display:flex;gap:6px;align-items:center;font-weight:700;font-size:13px;color:var(--p)}
+ .d .thead{display:none}
+
+ /* Mobil kartochka */
+ .d .listing .rows,.d .listing[data-view=cards] .rows{display:flex;flex-direction:column;gap:10px}
+ .d .listing .row{grid-template-columns:1fr auto;grid-template-areas:"rt rt" "dt pr" "cg bd" "co acts";gap:8px 10px;padding:14px;border-radius:18px}
+ .d .listing .rt-c{grid-area:rt}.d .listing .dt{grid-area:dt;display:flex;gap:6px;align-items:baseline}.d .listing .dt b{font-size:13.5px}
+ .d .listing .cg{grid-area:cg;font-size:13px}.d .listing .cg b{display:inline;font-size:13px}.d .listing .cg span{display:inline;margin-left:4px}
+ .d .listing .bd{grid-area:bd;justify-self:end;align-self:center}
+ .d .listing .pr{grid-area:pr;text-align:right}.d .listing .pr b{font-size:17px}.d .listing .pr span{display:none}
+ .d .listing .co{grid-area:co;border-top:1px solid var(--bd);padding-top:10px}
+ .d .listing .co .av{width:30px!important;height:30px!important;font-size:11px!important}
+ .d .listing .acts{grid-area:acts;align-self:end;border-top:1px solid var(--bd);padding-top:10px;gap:6px}
+ .d .listing .acts .btn{padding:9px 14px}
+ .d .listing .rt{font-size:17px;gap:5px}
+ .d .listing .hov:hover{transform:none}
+ .d .listing .row:active{transform:scale(.99)}
+
+ .d .routes{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+ .d .routes a{flex-shrink:0;padding:9px 12px;font-size:13px}
+ .d .ref{margin:22px 16px 0;grid-template-columns:1fr;padding:20px;gap:14px}
+ .d .ref h3{font-size:18px}.d .ref p{font-size:13px}
+ .d .ftr{padding:22px 16px 24px;margin-top:24px}
+ .d .ftr .cols>div:not(:first-child){display:none}
+ .d .ftr .fmini{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px}.d .ftr .fmini a{margin:0;color:#cfd6dd}
+ .d .ftr .bot{flex-direction:column;gap:4px;font-size:11.5px}
+
+ /* Pastki menyu */
+ .d .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:sticky;bottom:0;background:color-mix(in srgb,var(--surf) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--bd);padding:8px 4px 22px;z-index:20}
+ .d .tabbar span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--mu);position:relative}
+ .d .tabbar .on{color:var(--p)}
+ .d .tabbar .on:before{content:'';position:absolute;top:-8px;width:22px;height:3px;border-radius:2px;background:var(--p)}
+ .d .tabbar i{position:absolute;top:-4px;right:calc(50% - 18px);background:var(--red);color:#fff;font-style:normal;font-size:9.5px;font-weight:700;border-radius:8px;padding:0 5px}
+ .d .tabbar .fab{width:52px;height:52px;border-radius:17px;background:linear-gradient(135deg,var(--p),var(--a));color:#fff;display:grid;place-items:center;margin-top:-26px;box-shadow:0 10px 20px color-mix(in srgb,var(--p) 40%,transparent);border:4px solid var(--bg)}
+
+ /* Pastki harakat paneli */
+ .d .mbar{display:flex;gap:10px;position:sticky;bottom:0;background:color-mix(in srgb,var(--surf) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--bd);padding:12px 16px 24px;z-index:20;margin-top:16px}
+ .d .mbar .btn{flex:1;height:50px;border-radius:14px;font-size:15px}
+ .d .mbar .btn.sq{flex:0 0 50px;padding:0}
+
+ /* Bottom sheet (filtrlar) */
+ .d .msheet{display:block;position:sticky;top:0;height:0;z-index:40}
+ .d .msheet .dim{position:absolute;left:0;right:0;top:0;height:844px;background:rgba(10,10,10,.45);opacity:0;pointer-events:none;transition:opacity .25s}
+ .d .msheet .sh{position:absolute;left:0;right:0;top:844px;transform:translateY(0);background:var(--surf);border-radius:26px 26px 0 0;padding:10px 18px 22px;transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:0 -14px 40px rgba(10,10,10,.2)}
+ .d .msheet.open .dim{opacity:1;pointer-events:auto}
+ .d .msheet.open .sh{transform:translateY(-100%)}
+ .d .grab{width:40px;height:5px;border-radius:3px;background:var(--bd);margin:0 auto 12px}
+ .d .sh h4{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mu);margin:14px 0 8px}
+ .d .rng{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--bd) 15%,var(--p) 15% 75%,var(--bd) 75%);position:relative;margin:16px 6px 8px}
+ .d .rng:before,.d .rng:after{content:'';position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--p);transform:translate(-50%,-50%);left:15%}
+ .d .rng:after{left:75%}
+ .d .shb{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:18px}.d .shb .btn{height:50px;border-radius:14px}
+
+ /* Forma */
+ .d .form-grid,.d .det,.d .my{grid-template-columns:1fr;padding:14px 16px 0;gap:14px}
+ .d .form-grid>*,.d .det>*,.d .my>*,.d .fs,.d .fld,.d .ml>*{min-width:0}
+ .d .g2,.d .g3,.d .modes{grid-template-columns:1fr}
+ .d .g3.keep{grid-template-columns:1fr 1fr}
+ .d .sticky{position:static}
+ .d .fs{padding:16px;border-radius:18px}
+ .d .inp{min-height:50px;border-radius:12px}
+ .d .pills{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 2px;scrollbar-width:none}
+ .d .pills span{flex-shrink:0;padding:10px 14px}
+ .d .msteps{display:flex;gap:6px;margin-bottom:14px}
+ .d .msteps span{flex:1;height:4px;border-radius:2px;background:var(--bd)}.d .msteps span.on{background:var(--p)}
+ .d .desk-actions{display:none!important}
+ .d .form-grid aside{display:none}
+ .d .mode{padding:12px 14px}
+
+ /* E'lon sahifasi */
+ .d .crumb{display:none}
+ .d .dh{grid-template-columns:1fr;padding:16px;border-radius:18px;gap:12px}
+ .d .dh>div:nth-child(2){text-align:left!important;display:flex;gap:10px;align-items:baseline}
+ .d .city{font-size:19px}
+ .d .params{grid-template-columns:1fr 1fr}
+ .d .mapbox svg{height:auto;aspect-ratio:800/220}.d .mapbox text{font-size:34px}
+ .d .det aside .btn.p,.d .det aside .btn+.btn{display:none}
+
+ /* Auth */
+ .d .auth{grid-template-columns:1fr;min-height:844px;background:var(--bg)}
+ .d .abrand{padding:46px 20px 26px;min-height:0;border-radius:0 0 28px 28px}
+ .d .abrand h2{font-size:23px;margin-top:16px}.d .abrand p{font-size:13.5px}.d .abrand ul,.d .abrand .road2{display:none}
+ .d .aform{padding:16px 14px 30px;place-items:start stretch}.d .acard{width:100%;padding:20px;border-radius:22px}
+ .d .otp span{height:52px}
+
+ /* Chat */
+ .d .chat{grid-template-columns:1fr;height:auto}.d .cl{display:none}
+ .d .chd{position:sticky;top:88px;z-index:4;padding:10px 12px}
+ .d .msgs{padding:14px 12px;min-height:520px}.d .b{max-width:84%;font-size:14px}
+ .d .ctx{padding:8px 12px;font-size:12.5px}
+ .d .cin{position:sticky;bottom:0;padding:10px 12px 24px}
+ .d.chat-screen .hdr{display:none}
+ .d.chat-screen .chd{top:0;padding-top:38px}
+
+ /* Mening e'lonlarim */
+ .d .ml{grid-template-columns:1fr;padding:14px;border-radius:18px}
+ .d .ml>div:last-child{flex-direction:row!important;justify-content:space-between;align-items:center!important;border-top:1px solid var(--bd);padding-top:10px}
+ .d .stats{gap:12px;font-size:12px}
+ .d .mtabs{overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 16px}.d .mtabs span{flex-shrink:0;padding:8px 13px;font-size:13px}
+}
+</style></head><body>
+<div class="tb"><div class="brand"><i>🚚</i>LogiTask · Dizayn</div>
+ <div class="tabs" id="tabs"><button data-s="home" class="on">1 Bosh sahifa</button><button data-s="add" class="">2 E'lon qo'shish</button><button data-s="detail" class="">3 E'lon sahifasi</button><button data-s="auth" class="">4 Ro'yxat / Kirish</button><button data-s="chat" class="">5 Chat</button><button data-s="mine" class="">6 Mening e'lonlarim</button></div>
+ <span class="sp"></span>
+ <div class="tseg" id="dev"><button data-d="desktop" class="on">🖥 Kompyuter</button><button data-d="tablet">📟 Planshet</button><button data-d="phone">📱 Telefon</button></div>
+ <button class="tbtn" id="editBtn">✏️ Tahrirlash</button><button class="tbtn" id="panelBtn">⚙️ Panel</button><button class="tbtn pri" id="savePng2">🖼 PNG</button></div><div class="layout"><aside class="panel" id="panel">
+ <div class="hint"><b>Qanday ishlatiladi?</b><br>1) Yuqoridan ekranni tanlang.<br>2) Shu panelda rang, fon va uslubni o'zgartiring.<br>3) <b>✏️ Tahrirlash</b> ni yoqib, istalgan matnni bosib yozing.<br>4) <b>Alt + bosish</b> — elementni o'chirish.<br>5) <b>PNG</b> yoki <b>HTML</b> qilib saqlang. O'zgarishlar avtomatik eslab qolinadi.</div>
+ <div><h4>Mavzu</h4><div class="opts" data-set="theme"><button data-v="light" class="on"><span class="sw" style="background:#fff"></span>Oq</button><button data-v="dark"><span class="sw" style="background:#0a0a0a"></span>Qora</button></div></div>
+ <div><h4>Uslub</h4><div class="opts" data-set="style"><button data-v="mixed" class="on">Aralash (zich ro'yxat)</button><button data-v="modern">Zamonaviy (kartochka)</button></div></div>
+ <div><h4>Ranglar</h4>
+  <div class="crow"><input type="color" data-color="--p" value="#0077b6"><span>Asosiy (okean)</span><code>#0077b6</code></div>
+  <div class="crow"><input type="color" data-color="--p2" value="#023e8a"><span>To'q okean</span><code>#023e8a</code></div>
+  <div class="crow"><input type="color" data-color="--a" value="#00b4d8"><span>Yorqin okean</span><code>#00b4d8</code></div>
+  <div class="crow"><input type="color" data-color="--ink" value="#0a0a0a"><span>Qora</span><code>#0a0a0a</code></div>
+  <div class="opts" data-preset><button data-pal="#0077b6,#023e8a,#00b4d8,#0a0a0a"><span class="sw" style="background:#0077b6"></span>Okean</button><button data-pal="#0f766e,#134e4a,#2dd4bf,#0a0a0a"><span class="sw" style="background:#0f766e"></span>Dengiz yashil</button><button data-pal="#1d4ed8,#1e3a8a,#60a5fa,#0a0a0a"><span class="sw" style="background:#1d4ed8"></span>Ko'k</button><button data-pal="#0a0a0a,#000000,#00b4d8,#0a0a0a"><span class="sw" style="background:#0a0a0a"></span>Qora+okean</button></div></div>
+ <div><h4>Bosh sahifa foni</h4><div class="opts" data-set="hero">
+  <button data-v="truck" class="on">🚚 Fura va yo'l</button><button data-v="waves">🌊 To'lqinlar</button><button data-v="grad">Okean gradient</button><button data-v="tint">Och okean</button><button data-v="white">Oq</button><button data-v="black">Qora</button><button data-v="custom" id="customBtn">🖼 O'z rasmim</button></div>
+  <input type="file" id="bgfile" accept="image/*" hidden></div>
+ <div><h4>Burchaklar: <span id="rv">14</span> px</h4><input type="range" id="radius" min="0" max="28" value="14"></div>
+ <div><h4>Shrift</h4><div class="opts" data-set="font"><button data-v="Inter" class="on">Inter</button><button data-v="Montserrat">Montserrat</button><button data-v="Roboto">Roboto</button></div></div>
+ <div><h4>Animatsiya</h4><div class="opts" data-set="anim"><button data-v="on" class="on">Yoqilgan</button><button data-v="off">O'chirilgan</button></div>
+  <div class="opts" style="margin-top:8px"><button id="simNew">➕ Yangi e'lon (animatsiya)</button><button id="simLoad">⏳ Yuklanish holati</button></div></div>
+ <div><h4>Saqlash</h4><div class="opts"><button id="savePng">🖼 PNG (joriy ekran)</button><button id="saveHtml">💾 HTML fayl</button><button id="undoDel">↩ O'chirilganni qaytarish</button><button id="reset" style="color:#dc2626">⟲ Asl holiga</button></div></div>
+</aside><main class="stage"><div class="zoomwrap"><div class="device" id="device" data-theme="light" data-hero="truck" data-device="desktop" data-anim="on">
+<section class="screen d on" data-s="home"><div class="hdr"><div class="logo"><span class="mk"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>Logi<b>Task</b></div>
+ <nav class="nav"><a class="on"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Yuklar</a><a class=""><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Transport</a><a class=""><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>Mening e'lonlarim</a><a class=""><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Xabarlar<i>3</i></a></nav>
+ <div class="hr"><div class="lang"><span class="on">O'zb</span><span>Ўзб</span><span>Рус</span></div>
+ <span class="btn a sm"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>E'lon berish</span><span class="ib only-m"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span class="ib"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="av" style="width:40px;height:40px;font-size:14px">AV</span></div></div><div class="msheet"><div class="dim"></div><div class="sh"><div class="grab"></div>
+ <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px">Filtrlar</b><span class="mu" style="font-weight:600">Tozalash</span></div>
+ <h4>Kuzov turi</h4><div class="pills"><span class="on">Tentli</span><span class="on">Refrijerator</span><span>Izoterm</span><span>Konteyner</span><span>Ochiq</span></div>
+ <h4>Og'irlik: 10 – 22 t</h4><div class="rng"></div>
+ <h4>Narx</h4><div class="g3 keep" style="grid-template-columns:1fr 1fr"><div class="inp">dan 1 500</div><div class="inp">gacha 3 500</div></div>
+ <div class="pills" style="margin-top:8px"><span>so'm</span><span class="on">$</span><span>₽</span></div>
+ <h4>To'lov turi</h4><div class="pills"><span>Naqd</span><span class="on">O'tkazma</span><span>Karta</span></div>
+ <div class="shb"><span class="btn">Tozalash</span><span class="btn a">37 ta natija</span></div></div></div>
+<div class="hero"><div class="waves"><svg viewBox="0 0 2880 400" preserveAspectRatio="none">
+<path d="M0 260 C240 200 480 320 720 260 S1200 200 1440 260 S1920 320 2160 260 S2640 200 2880 260 V400 H0Z" fill="rgba(255,255,255,.08)"/>
+<path d="M0 300 C240 250 480 350 720 300 S1200 250 1440 300 S1920 350 2160 300 S2640 250 2880 300 V400 H0Z" fill="rgba(255,255,255,.1)"/>
+<path d="M0 340 C240 310 480 370 720 340 S1200 310 1440 340 S1920 370 2160 340 S2640 310 2880 340 V400 H0Z" fill="rgba(0,180,216,.25)"/></svg></div><div class="scene"><svg class="hills" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 120 L0 70 C200 20 360 90 560 50 S900 0 1100 50 S1340 40 1440 30 L1440 120Z" fill="rgba(255,255,255,.12)"/><path d="M0 120 L0 95 C260 60 520 110 780 80 S1200 60 1440 85 L1440 120Z" fill="rgba(3,4,94,.35)"/></svg>
+<div class="road"></div><svg class="truckrun" width="170" height="64" viewBox="0 0 170 64"><rect x="0" y="6" width="112" height="44" rx="5" fill="#fff"/><rect x="0" y="6" width="112" height="10" fill="#00b4d8"/><path d="M116 18h26l18 18v14h-44z" fill="#0077b6"/><rect x="124" y="23" width="18" height="12" rx="2" fill="#caf0f8"/><circle cx="26" cy="52" r="10" fill="#0a0a0a"/><circle cx="26" cy="52" r="4" fill="#bbb"/><circle cx="86" cy="52" r="10" fill="#0a0a0a"/><circle cx="86" cy="52" r="4" fill="#bbb"/><circle cx="140" cy="52" r="10" fill="#0a0a0a"/><circle cx="140" cy="52" r="4" fill="#bbb"/><text x="56" y="36" font-family="Inter" font-weight="800" font-size="13" fill="#0077b6" text-anchor="middle">LogiTask</text></svg></div><div class="hin">
+ <h1>Yukingizga mashina, mashinangizga yuk — bepul va tez</h1>
+ <p class="lead">O'zbekiston, MDH va Yevropa bo'ylab minglab yuk va transport e'lonlari. Ro'yxatdan o'tmasdan qidiring.</p>
+ <div class="proof"><span><i class="live"></i>Hozir 312 kishi onlayn</span><span><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Bugun 86 ta yangi e'lon</span><span><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Telefon raqamlari tasdiqlangan</span></div>
+<div class="msearch only-m"><div class="mseg"><span class="on"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Yuk</span><span><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Transport</span></div>
+  <div class="mroute"><div class="f"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><div style="flex:1"><small>Qayerdan</small><b>Toshkent <span class="mu" style="font-weight:600;font-size:12.5px">+50 km</span></b></div></div><span class="swp"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></span>
+  <div class="f"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><div style="flex:1"><small>Qayerga</small><b class="mu" style="font-weight:600">Istalgan joy</b></div></div></div>
+  <div class="mrow"><div class="f"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><div><small>Sana</small><b>14–18 dek</b></div></div><div class="f"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg><div><small>Kuzov</small><b>Tentli</b></div></div></div>
+  <span class="btn a"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>37 ta yukni ko'rsatish</span></div>
+ <div class="mchips only-m"><span class="on" data-sheet><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Filtrlar <b>3</b></span><span data-sheet>Og'irlik: 10–22 t</span><span data-sheet>Narx</span><span data-sheet>To'lov turi</span><span data-sheet>Hajm</span></div>
+ <div class="sp"><div class="sptabs"><span class="on"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Yuk qidirish</span><span><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Transport qidirish</span></div>
+  <div class="sprow">
+   <div class="f"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><div style="flex:1"><small>Qayerdan</small><input class="acin" value="Tosh" spellcheck="false"></div><span class="rad">+50 km</span>
+    <div class="ac"><div><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Toshkent<small>O'zbekiston</small></div><div><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Toshkent viloyati<small>O'zbekiston</small></div><div><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Toshqo'rg'on<small>O'zbekiston</small></div></div></div>
+   <span class="swp"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></span>
+   <div class="f"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><div style="flex:1"><small>Qayerga</small><input class="acin" placeholder="Shahar yoki davlat" spellcheck="false"></div><span class="rad">+0 km</span><div class="ac"></div></div>
+   <div class="f"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><div><small>Sana</small><b>14 – 18 dek</b></div></div>
+   <div class="f"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg><div><small>Kuzov turi</small><b>Tentli, Ref</b></div></div>
+  </div>
+  <div class="sprow2">
+   <div class="f"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 22h12M4 9h10M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg><div><small>Og'irlik, t</small><b>10 – 22</b></div></div>
+   <div class="f"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><div><small>Hajm, m³</small><b>dan 60</b></div></div>
+   <div class="f"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><div><small>Narx</small><b>$1 500 – 3 500</b></div><span class="rad">so'm · $ · ₽</span></div>
+   <div class="f"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><div><small>To'lov turi</small><b>Istalgan</b></div></div>
+   <span class="btn a"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Topish</span>
+  </div></div>
+</div></div>
+<div class="sec"><div class="listing" data-view="table">
+ <div class="lh"><div><span class="h2">Yangi yuklar</span> <span class="mu" style="margin-left:8px">1 248 ta e'lon</span></div>
+  <div style="display:flex;gap:10px;align-items:center"><span class="lock hide-m"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.78.65 2.62a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.84.31 1.72.53 2.62.65A2 2 0 0 1 22 16.92z"/></svg>Telefon raqamlarini ko'rish uchun kiring</span>
+  <span class="msort only-m"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Yangilari avval</span><div class="vseg"><button class="on" data-v="table"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Jadval</button><button data-v="cards"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Kartochka</button></div></div></div>
+ <div class="thead"><span>Sana</span><span>Marshrut</span><span>Yuk</span><span>Kuzov</span><span>Narx</span><span>Kompaniya</span><span></span></div>
+ <div class="rows"><div class="card hov row ">
+ <div class="dt"><b>14.12</b><small>— 17.12</small></div>
+ <div class="rt-c"><div class="rt">Toshkent <small>UZ</small><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>Moskva <small>RU</small></div><div class="sub"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>3 360 km</div></div>
+ <div class="cg"><b>Paxta tolasi</b><span>20 t · 82 m³</span></div>
+ <div class="bd"><span class="chip n"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Tentli</span></div>
+ <div class="pr"><b>$2 800</b><span>O'tkazma</span></div>
+ <div class="co"><span class="av" style="width:34px;height:34px;font-size:12px">LT</span><div><b>LogiTrans <span class="ver"><svg class="ic" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span></b><span class="rl"><span class="stars"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg></span> 4.9</span></div></div>
+ <div class="acts"><span class="ib tg" title="Telegram'da ulashish"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg></span><span class="btn p sm"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Yozish</span></div></div><div class="card hov row ">
+ <div class="dt"><b>15.12</b><small>— 18.12</small></div>
+ <div class="rt-c"><div class="rt">Samarqand <small>UZ</small><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>Olmaota <small>KZ</small></div><div class="sub"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>1 020 km</div></div>
+ <div class="cg"><b>Quritilgan meva</b><span>18 t · 76 m³</span></div>
+ <div class="bd"><span class="chip n"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Refrijerator</span></div>
+ <div class="pr"><b>$1 900</b><span>Naqd</span></div>
+ <div class="co"><span class="av" style="width:34px;height:34px;font-size:12px">AT</span><div><b>Ali Trans <span class="ver"><svg class="ic" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span></b><span class="rl"><span class="stars"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg></span> 4.7</span></div></div>
+ <div class="acts"><span class="ib tg" title="Telegram'da ulashish"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg></span><span class="btn p sm"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Yozish</span></div></div><div class="card hov row ">
+ <div class="dt"><b>12.12</b><small>bugun</small></div>
+ <div class="rt-c"><div class="rt">Farg'ona <small>UZ</small><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>Toshkent <small>UZ</small></div><div class="sub"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>310 km</div></div>
+ <div class="cg"><b>Qurilish mollari</b><span>15 t</span></div>
+ <div class="bd"><span class="chip n"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Ochiq</span></div>
+ <div class="pr"><b>4 500 000 so'm</b><span>Karta</span></div>
+ <div class="co"><span class="av" style="width:34px;height:34px;font-size:12px">BC</span><div><b>BuildCo </b><span class="rl"><span class="stars"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg></span> 4.8</span></div></div>
+ <div class="acts"><span class="ib tg" title="Telegram'da ulashish"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg></span><span class="btn p sm"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Yozish</span></div></div><div class="card hov row ">
+ <div class="dt"><b>16.12</b><small>— 21.12</small></div>
+ <div class="rt-c"><div class="rt">Istanbul <small>TR</small><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>Toshkent <small>UZ</small></div><div class="sub"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>4 150 km</div></div>
+ <div class="cg"><b>Mebel</b><span>10 t · 90 m³</span></div>
+ <div class="bd"><span class="chip n"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Tentli</span></div>
+ <div class="pr"><b>$3 600</b><span>O'tkazma</span></div>
+ <div class="co"><span class="av" style="width:34px;height:34px;font-size:12px">MP</span><div><b>Mebel Plus <span class="ver"><svg class="ic" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span></b><span class="rl"><span class="stars"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg></span> 5.0</span></div></div>
+ <div class="acts"><span class="ib tg" title="Telegram'da ulashish"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg></span><span class="btn p sm"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Yozish</span></div></div><div class="card hov row ">
+ <div class="dt"><b>13.12</b><small>— 14.12</small></div>
+ <div class="rt-c"><div class="rt">Qozon <small>RU</small><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>Samarqand <small>UZ</small></div><div class="sub"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>3 080 km</div></div>
+ <div class="cg"><b>Metall prokat</b><span>24 t</span></div>
+ <div class="bd"><span class="chip n"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Ochiq</span></div>
+ <div class="pr"><b>285 000 ₽</b><span>O'tkazma</span></div>
+ <div class="co"><span class="av" style="width:34px;height:34px;font-size:12px">KM</span><div><b>KazMetall </b><span class="rl"><span class="stars"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg></span> 4.6</span></div></div>
+ <div class="acts"><span class="ib tg" title="Telegram'da ulashish"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg></span><span class="btn p sm"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Yozish</span></div></div><div class="card hov row ">
+ <div class="dt"><b>17.12</b><small>— 19.12</small></div>
+ <div class="rt-c"><div class="rt">Andijon <small>UZ</small><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>Bishkek <small>KG</small></div><div class="sub"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>360 km</div></div>
+ <div class="cg"><b>Ehtiyot qismlar</b><span>5 t · 30 m³</span></div>
+ <div class="bd"><span class="chip n"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Tentli</span></div>
+ <div class="pr"><b>Kelishiladi</b><span>Naqd</span></div>
+ <div class="co"><span class="av" style="width:34px;height:34px;font-size:12px">AP</span><div><b>AutoParts </b><span class="rl"><span class="stars"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg></span> 4.5</span></div></div>
+ <div class="acts"><span class="ib tg" title="Telegram'da ulashish"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg></span><span class="btn p sm"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Yozish</span></div></div></div>
+ <div class="skel"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></div>
+<div class="sec"><div class="lh"><span class="h2">Mashhur yo'nalishlar</span></div>
+ <div class="routes"><a class="hov">Toshkent <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> Moskva<span>124 ta yuk</span></a><a class="hov">Toshkent <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> Olmaota<span>86 ta yuk</span></a><a class="hov">Samarqand <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> Qozon<span>41 ta yuk</span></a><a class="hov">Istanbul <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> Toshkent<span>37 ta yuk</span></a><a class="hov">Farg'ona <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> Toshkent<span>65 ta yuk</span></a><a class="hov">Toshkent <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> Bishkek<span>29 ta yuk</span></a><a class="hov">Buxoro <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> Urumchi<span>18 ta yuk</span></a></div></div>
+<div class="ref"><div><h3>Do'stingizni taklif qiling — e'loningiz 3 kun tepada</h3><p>Har bir taklif qilingan va ro'yxatdan o'tgan do'stingiz uchun e'loningiz bepul ravishda ro'yxat boshida turadi.</p></div><div class="code"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>ALI2026</div></div>
+<div class="ftr"><div class="cols">
+ <div><div class="logo" style="color:#fff"><span class="mk"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>Logi<b>Task</b></div><p style="margin-top:12px;max-width:340px">Yuk egalari va tashuvchilarni bog'laydigan bepul platforma. O'zbekiston, MDH va Yevropa.</p><div class="fmini only-m"><a>Yuklar</a><a>Transport</a><a>Savol-javob</a><a>Telegram</a><a>Shartlar</a></div></div>
+ <div><h5>Yo'nalishlar</h5><a>Toshkent — Moskva</a><a>Toshkent — Olmaota</a><a>Samarqand — Qozon</a><a>Istanbul — Toshkent</a></div>
+ <div><h5>Platforma</h5><a>Yuklar</a><a>Transport</a><a>E'lon berish</a><a>Do'stni taklif qilish</a></div>
+ <div><h5>Yordam</h5><a>Savol-javob</a><a>+998 71 200-00-00</a><a>Telegram: @logitask</a><a>Shartlar · Maxfiylik</a></div></div>
+ <div class="bot"><span>© 2026 LogiTask. Barcha huquqlar himoyalangan.</span><span>Bepul · Ro'yxatdan o'tish 1 daqiqa</span></div></div><div class="tabbar"><span class="on"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Yuklar</span><span class=""><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Transport</span><span><span class="fab"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg></span></span><span class=""><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chat<i>3</i></span><span class=""><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>Profil</span></div></section>
+<section class="screen d" data-s="add"><div class="hdr"><div class="logo"><span class="mk"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>Logi<b>Task</b></div>
+ <nav class="nav"><a class=""><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Yuklar</a><a class=""><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Transport</a><a class="on"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>Mening e'lonlarim</a><a class=""><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Xabarlar<i>3</i></a></nav>
+ <div class="hr"><div class="lang"><span class="on">O'zb</span><span>Ўзб</span><span>Рус</span></div>
+ <span class="btn a sm"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>E'lon berish</span><span class="ib only-m"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span class="ib"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="av" style="width:40px;height:40px;font-size:14px">AV</span></div></div>
+<div class="form-grid"><div>
+ <div class="msteps only-m"><span class="on"></span><span class="on"></span><span></span></div>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap"><div><span class="h2">Yangi e'lon</span><div class="mu" style="margin-top:4px">E'lon 7 kun faol bo'ladi · bepul</div></div><span class="btn sm"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>Oldingi e'lonni takrorlash</span></div>
+ <div class="pills" style="margin-bottom:14px"><span class="on"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg> Yuk e'loni</span><span><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg> Transport e'loni</span></div>
+ <div class="modes"><div class="mode on"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><div><b>To'liq e'lon</b><small>Ko'proq javob oladi</small></div></div><div class="mode"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><div><b>Tezkor e'lon</b><small>Faqat marshrut va telefon · 20 soniya</small></div></div></div>
+ <div class="card fs"><h3><span class="n">1</span>Marshrut va sana</h3>
+  <div class="g2"><div class="fld"><label>Qayerdan <em>*</em></label><div class="inp focus"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Toshkent<span class="chip" style="margin-left:auto">+50 km</span></div></div>
+  <div class="fld"><label>Qayerga <em>*</em></label><div class="inp"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Moskva, Rossiya</div></div>
+  <div class="fld"><label>Yuklash sanasi <em>*</em></label><div class="inp"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>14 dekabr</div></div>
+  <div class="fld"><label>Gacha</label><div class="inp"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>17 dekabr</div></div></div></div>
+ <div class="card fs"><h3><span class="n">2</span>Yuk haqida</h3>
+  <div class="g3"><div class="fld" style="grid-column:span 1"><label>Yuk nomi <em>*</em></label><div class="inp">Paxta tolasi</div></div>
+  <div class="fld"><label>Og'irlik, t <em>*</em></label><div class="inp">20</div></div><div class="fld"><label>Hajm, m³</label><div class="inp">82</div></div></div>
+  <div class="fld" style="margin-top:12px"><label>Kuzov turi <em>*</em></label><div class="pills"><span class="on">Tentli</span><span>Refrijerator</span><span>Izoterm</span><span>Konteyner</span><span>Ochiq</span><span>Sisterna</span><span>Avtovoz</span></div></div></div>
+ <div class="card fs"><h3><span class="n">3</span>Narx va aloqa</h3>
+  <div class="g3"><div class="fld"><label>Narx</label><div class="inp">2 800</div></div>
+  <div class="fld"><label>Valyuta</label><div class="pills"><span>so'm</span><span class="on">$</span><span>₽</span></div></div>
+  <div class="fld"><label>To'lov</label><div class="pills"><span>Naqd</span><span class="on">O'tkazma</span><span>Karta</span></div></div></div>
+  <div class="g2" style="margin-top:12px"><div class="fld"><label>Telefon <em>*</em></label><div class="inp"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.78.65 2.62a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.84.31 1.72.53 2.62.65A2 2 0 0 1 22 16.92z"/></svg>+998 90 123 45 67 <span class="chip ok" style="margin-left:auto"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 6 9 17l-5-5"/></svg>tasdiqlangan</span></div></div>
+  <div class="fld"><label>Izoh</label><div class="inp"><span class="ph">Yuklash joyi, talablar...</span></div></div></div></div>
+ <div class="desk-actions" style="display:flex;gap:10px;justify-content:flex-end"><span class="btn lg">Bekor qilish</span><span class="btn a lg"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 6 9 17l-5-5"/></svg>E'lonni joylash</span></div>
+</div>
+<aside class="sticky"><div class="mu" style="font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Oldindan ko'rish</div>
+ <div class="card" style="padding:18px"><div style="display:flex;justify-content:space-between"><div class="dt"><b>14.12</b><small>— 17.12</small></div><div class="pr" style="text-align:right"><b>$2 800</b><span>O'tkazma</span></div></div>
+  <div class="rt" style="margin-top:10px;font-size:18px">Toshkent <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> Moskva</div><div class="sub"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>3 360 km · ~4 kun</div>
+  <div style="margin-top:10px"><b>Paxta tolasi</b> <span class="mu">· 20 t · 82 m³</span></div><div style="margin-top:8px"><span class="chip n"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Tentli</span></div></div>
+ <div class="tip"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--p)"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><div><b>Maslahat:</b> narx ko'rsatilgan e'lonlar 2 barobar ko'p javob oladi.</div></div>
+ <div class="tip"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#229ed9"><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg><div>Joylagach e'lonni <b>Telegram guruhlarga</b> bitta tugma bilan ulashing.</div></div>
+</aside></div><div class="mbar only-m"><span class="btn">Qoralama</span><span class="btn a" style="flex:2"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 6 9 17l-5-5"/></svg>E'lonni joylash</span></div><div class="ftr"><div class="cols">
+ <div><div class="logo" style="color:#fff"><span class="mk"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>Logi<b>Task</b></div><p style="margin-top:12px;max-width:340px">Yuk egalari va tashuvchilarni bog'laydigan bepul platforma. O'zbekiston, MDH va Yevropa.</p><div class="fmini only-m"><a>Yuklar</a><a>Transport</a><a>Savol-javob</a><a>Telegram</a><a>Shartlar</a></div></div>
+ <div><h5>Yo'nalishlar</h5><a>Toshkent — Moskva</a><a>Toshkent — Olmaota</a><a>Samarqand — Qozon</a><a>Istanbul — Toshkent</a></div>
+ <div><h5>Platforma</h5><a>Yuklar</a><a>Transport</a><a>E'lon berish</a><a>Do'stni taklif qilish</a></div>
+ <div><h5>Yordam</h5><a>Savol-javob</a><a>+998 71 200-00-00</a><a>Telegram: @logitask</a><a>Shartlar · Maxfiylik</a></div></div>
+ <div class="bot"><span>© 2026 LogiTask. Barcha huquqlar himoyalangan.</span><span>Bepul · Ro'yxatdan o'tish 1 daqiqa</span></div></div></section>
+<section class="screen d" data-s="detail"><div class="hdr"><div class="logo"><span class="mk"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>Logi<b>Task</b></div>
+ <nav class="nav"><a class="on"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Yuklar</a><a class=""><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Transport</a><a class=""><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>Mening e'lonlarim</a><a class=""><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Xabarlar<i>3</i></a></nav>
+ <div class="hr"><div class="lang"><span class="on">O'zb</span><span>Ўзб</span><span>Рус</span></div>
+ <span class="btn a sm"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>E'lon berish</span><span class="ib only-m"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span class="ib"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="av" style="width:40px;height:40px;font-size:14px">AV</span></div></div>
+<div class="crumb">Yuklar <svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> Toshkent — Moskva <svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> <b style="color:var(--tx)">Paxta tolasi</b></div>
+<div class="det"><div>
+ <div class="card dh"><div><div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap"><span class="chip ok"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Faol · 6 kun qoldi</span><span class="chip n"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>248 ko'rish</span><span class="chip n"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>2 soat oldin</span></div>
+  <div class="tl"><span class="dot"></span><span class="city">Toshkent<small>Chirchiq tumani, UZ</small></span><span class="vl"></span><span class="mu" style="font-size:13px">3 360 km · ~4 kun yo'l</span><span class="dot e"></span><span class="city">Moskva<small>Podolsk ombori, RU</small></span></div></div>
+  <div style="text-align:right"><div style="font-size:30px;font-weight:800;color:var(--p2);letter-spacing:-.8px">$2 800</div><div class="mu">$0.83/km · O'tkazma</div></div>
+  <div class="params" style="grid-column:1/-1"><div><span>Yuk</span><b>Paxta tolasi</b></div><div><span>Og'irlik / hajm</span><b>20 t · 82 m³</b></div><div><span>Kuzov</span><b>Tentli</b></div><div><span>Sana</span><b>14 – 17 dek</b></div></div>
+  <div class="mapbox" style="grid-column:1/-1"><svg viewBox="0 0 800 220" width="100%" height="220" preserveAspectRatio="xMidYMid meet"><defs><pattern id="dd" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="currentColor" opacity=".18"/></pattern></defs><rect width="800" height="220" fill="var(--pl)"/><rect width="800" height="220" fill="url(#dd)" style="color:var(--p)"/><path d="M640 170 C520 120 360 80 150 50" stroke="var(--p)" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="900" stroke-dashoffset="0" class="drawline"/><circle cx="640" cy="170" r="10" fill="var(--p)" stroke="#fff" stroke-width="3"/><circle cx="150" cy="50" r="10" fill="#fff" stroke="var(--p)" stroke-width="4"/><g font-family="Inter" font-weight="700" font-size="14" fill="currentColor"><text x="660" y="175">Toshkent</text><text x="168" y="46">Moskva</text></g></svg></div>
+  <p class="mu" style="grid-column:1/-1;line-height:1.6"><b style="color:var(--tx)">Izoh:</b> Yuklash Chirchiq omboridan, ertalab 9:00 dan. Yuk qoplarda, 2 ta yuklovchi bor. CMR tayyor.</p></div>
+ <div class="lh" style="margin-top:24px"><span class="h2" style="font-size:20px">O'xshash yuklar</span></div>
+ <div class="listing" data-view="cards" data-fixed="1"><div class="rows"><div class="card hov row ">
+ <div class="dt"><b>15.12</b><small>— 18.12</small></div>
+ <div class="rt-c"><div class="rt">Samarqand <small>UZ</small><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>Olmaota <small>KZ</small></div><div class="sub"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>1 020 km</div></div>
+ <div class="cg"><b>Quritilgan meva</b><span>18 t · 76 m³</span></div>
+ <div class="bd"><span class="chip n"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Refrijerator</span></div>
+ <div class="pr"><b>$1 900</b><span>Naqd</span></div>
+ <div class="co"><span class="av" style="width:34px;height:34px;font-size:12px">AT</span><div><b>Ali Trans <span class="ver"><svg class="ic" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span></b><span class="rl"><span class="stars"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg></span> 4.7</span></div></div>
+ <div class="acts"><span class="ib tg" title="Telegram'da ulashish"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg></span><span class="btn p sm"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Yozish</span></div></div><div class="card hov row ">
+ <div class="dt"><b>12.12</b><small>bugun</small></div>
+ <div class="rt-c"><div class="rt">Farg'ona <small>UZ</small><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>Toshkent <small>UZ</small></div><div class="sub"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>310 km</div></div>
+ <div class="cg"><b>Qurilish mollari</b><span>15 t</span></div>
+ <div class="bd"><span class="chip n"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Ochiq</span></div>
+ <div class="pr"><b>4 500 000 so'm</b><span>Karta</span></div>
+ <div class="co"><span class="av" style="width:34px;height:34px;font-size:12px">BC</span><div><b>BuildCo </b><span class="rl"><span class="stars"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg></span> 4.8</span></div></div>
+ <div class="acts"><span class="ib tg" title="Telegram'da ulashish"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg></span><span class="btn p sm"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Yozish</span></div></div><div class="card hov row ">
+ <div class="dt"><b>16.12</b><small>— 21.12</small></div>
+ <div class="rt-c"><div class="rt">Istanbul <small>TR</small><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>Toshkent <small>UZ</small></div><div class="sub"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>4 150 km</div></div>
+ <div class="cg"><b>Mebel</b><span>10 t · 90 m³</span></div>
+ <div class="bd"><span class="chip n"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Tentli</span></div>
+ <div class="pr"><b>$3 600</b><span>O'tkazma</span></div>
+ <div class="co"><span class="av" style="width:34px;height:34px;font-size:12px">MP</span><div><b>Mebel Plus <span class="ver"><svg class="ic" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span></b><span class="rl"><span class="stars"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg></span> 5.0</span></div></div>
+ <div class="acts"><span class="ib tg" title="Telegram'da ulashish"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg></span><span class="btn p sm"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Yozish</span></div></div></div></div>
+</div>
+<aside class="sticky" style="display:flex;flex-direction:column;gap:16px">
+ <div class="card" style="padding:20px"><div style="display:flex;gap:12px;align-items:center"><span class="av" style="width:52px;height:52px;font-size:17px">LT</span><div><b style="font-size:17px">LogiTrans Group <span class="ver"><svg class="ic" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span></b><div class="mu" style="font-size:12.5px">Ekspeditor · 2019 yildan</div></div></div>
+  <div style="display:flex;gap:10px;align-items:center;margin:14px 0"><b style="font-size:26px">4.9</b><span class="stars"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg></span><span class="mu">128 ta baho</span></div>
+  <div class="bars"><div class="br"><span>5★</span><i><b style="width:88%"></b></i><span>88%</span></div><div class="br"><span>4★</span><i><b style="width:9%"></b></i><span>9%</span></div><div class="br"><span>3★</span><i><b style="width:2%"></b></i><span>2%</span></div><div class="br"><span>1★</span><i><b style="width:1%"></b></i><span>1%</span></div></div>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px"><span class="btn p"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.78.65 2.62a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.84.31 1.72.53 2.62.65A2 2 0 0 1 22 16.92z"/></svg>+998 90 123 45 67</span><span class="btn"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Yozish</span><span class="btn" style="color:#229ed9"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg>Telegram'da ulashish</span></div>
+  <div class="rv" style="margin-top:14px"><div style="display:flex;justify-content:space-between"><b>Ali Trans</b><span class="stars"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg></span></div><p class="mu" style="margin-top:4px;font-size:13px">"To'lov vaqtida, hujjatlar tayyor edi."</p></div>
+  <a class="mu" style="font-size:13px;font-weight:600;color:var(--p)">Kompaniya profili <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
+ <div class="mu" style="font-size:12.5px;display:flex;gap:6px;align-items:center"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Shubhali e'lon? <b style="color:var(--red)">Shikoyat qilish</b></div>
+</aside></div><div class="mbar only-m"><span class="btn sq" style="color:#229ed9"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg></span><span class="btn"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Yozish</span><span class="btn p"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.78.65 2.62a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.84.31 1.72.53 2.62.65A2 2 0 0 1 22 16.92z"/></svg>Qo'ng'iroq</span></div><div class="ftr"><div class="cols">
+ <div><div class="logo" style="color:#fff"><span class="mk"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>Logi<b>Task</b></div><p style="margin-top:12px;max-width:340px">Yuk egalari va tashuvchilarni bog'laydigan bepul platforma. O'zbekiston, MDH va Yevropa.</p><div class="fmini only-m"><a>Yuklar</a><a>Transport</a><a>Savol-javob</a><a>Telegram</a><a>Shartlar</a></div></div>
+ <div><h5>Yo'nalishlar</h5><a>Toshkent — Moskva</a><a>Toshkent — Olmaota</a><a>Samarqand — Qozon</a><a>Istanbul — Toshkent</a></div>
+ <div><h5>Platforma</h5><a>Yuklar</a><a>Transport</a><a>E'lon berish</a><a>Do'stni taklif qilish</a></div>
+ <div><h5>Yordam</h5><a>Savol-javob</a><a>+998 71 200-00-00</a><a>Telegram: @logitask</a><a>Shartlar · Maxfiylik</a></div></div>
+ <div class="bot"><span>© 2026 LogiTask. Barcha huquqlar himoyalangan.</span><span>Bepul · Ro'yxatdan o'tish 1 daqiqa</span></div></div></section>
+<section class="screen d" data-s="auth"><div class="auth">
+ <div class="abrand"><div><div class="logo" style="color:#fff"><span class="mk" style="background:rgba(255,255,255,.2)"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>Logi<b style="color:#fff">Task</b></div>
+  <h2>Minglab yuk va mashinalar sizni kutmoqda</h2><p>Ro'yxatdan o'tish bepul va 1 daqiqa vaqt oladi. Telefon raqamingiz yetarli.</p>
+  <ul><li><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 6 9 17l-5-5"/></svg>E'lon berish va telefon raqamlarini ko'rish</li><li><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 6 9 17l-5-5"/></svg>Tashuvchilar bilan chatda kelishish</li><li><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 6 9 17l-5-5"/></svg>Reyting va sharhlar</li></ul></div>
+  <div class="road2" style="position:relative;height:70px"><div style="position:absolute;left:0;right:0;bottom:16px;height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 30px,transparent 30px 56px)"></div><svg class="truckrun" style="bottom:20px" width="110" height="42" viewBox="0 0 170 64"><rect x="0" y="6" width="112" height="44" rx="5" fill="#fff"/><path d="M116 18h26l18 18v14h-44z" fill="#caf0f8"/><circle cx="26" cy="52" r="10" fill="#0a0a0a"/><circle cx="86" cy="52" r="10" fill="#0a0a0a"/><circle cx="140" cy="52" r="10" fill="#0a0a0a"/></svg></div></div>
+ <div class="aform"><div class="card acard">
+  <div class="atabs"><span>Kirish</span><span class="on">Ro'yxatdan o'tish</span></div>
+  <div class="meth"><span class="on"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.78.65 2.62a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.84.31 1.72.53 2.62.65A2 2 0 0 1 22 16.92z"/></svg>Telefon</span><span><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Email</span></div>
+  <div class="fld"><label>Ism va familiya</label><div class="inp">Ali Valiyev</div></div>
+  <div class="fld" style="margin-top:12px"><label>Telefon raqam</label><div class="inp"><b>🇺🇿 +998</b><span style="width:1px;height:20px;background:var(--bd)"></span>90 123 45 67<span class="chip ok" style="margin-left:auto">Kod yuborildi</span></div></div>
+  <div class="fld" style="margin-top:12px"><label>SMS kod</label><div class="otp"><span>4</span><span>8</span><span>2</span><span class="cur"></span><span></span><span></span></div><span class="mu" style="font-size:12.5px">Kodni 0:42 dan keyin qayta yuborish mumkin</span></div>
+  <div class="fld" style="margin-top:12px"><label>Taklif kodi (ixtiyoriy)</label><div class="inp"><span class="ph">Masalan: ALI2026</span></div></div>
+  <label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:13px"><span style="width:18px;height:18px;border-radius:5px;background:var(--p);color:#fff;display:grid;place-items:center;flex-shrink:0"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>Foydalanish shartlari va maxfiylik siyosatiga roziman</label>
+  <span class="btn a lg" style="width:100%;margin-top:18px">Ro'yxatdan o'tish</span>
+  <p class="mu" style="text-align:center;margin-top:14px;font-size:13px">Hisobingiz bormi? <b style="color:var(--p)">Kirish</b></p></div></div>
+</div></section>
+<section class="screen d chat-screen" data-s="chat"><div class="hdr"><div class="logo"><span class="mk"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>Logi<b>Task</b></div>
+ <nav class="nav"><a class=""><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Yuklar</a><a class=""><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Transport</a><a class=""><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>Mening e'lonlarim</a><a class="on"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Xabarlar<i>3</i></a></nav>
+ <div class="hr"><div class="lang"><span class="on">O'zb</span><span>Ўзб</span><span>Рус</span></div>
+ <span class="btn a sm"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>E'lon berish</span><span class="ib only-m"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span class="ib"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="av" style="width:40px;height:40px;font-size:14px">AV</span></div></div>
+<div class="chat"><aside class="cl"><div style="padding:16px 18px;border-bottom:1px solid var(--bd)"><span class="h2" style="font-size:19px">Xabarlar</span><div class="inp" style="margin-top:10px"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="ph">Qidirish...</span></div></div>
+ <div class="cv on"><span class="av" style="width:44px;height:44px;font-size:14px">LT</span><div class="t"><b>LogiTrans Group</b><p>Mashina raqamini yuboring</p><div style="font-size:11.5px;color:var(--p);font-weight:600;margin-top:3px">Toshkent → Moskva</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:11px;color:var(--mu)">10:12<span class="cnt">2</span></div></div><div class="cv "><span class="av" style="width:44px;height:44px;font-size:14px">AT</span><div class="t"><b>Ali Trans</b><p>Kelishdik, ertaga 9:00 da</p><div style="font-size:11.5px;color:var(--p);font-weight:600;margin-top:3px">Samarqand → Olmaota</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:11px;color:var(--mu)">09:40<span class="cnt">1</span></div></div><div class="cv "><span class="av" style="width:44px;height:44px;font-size:14px">MP</span><div class="t"><b>Mebel Plus</b><p>Rahmat!</p><div style="font-size:11.5px;color:var(--p);font-weight:600;margin-top:3px">Istanbul → Toshkent</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:11px;color:var(--mu)">kecha</div></div><div class="cv "><span class="av" style="width:44px;height:44px;font-size:14px">KM</span><div class="t"><b>KazMetall</b><p>Narx kelishiladimi?</p><div style="font-size:11.5px;color:var(--p);font-weight:600;margin-top:3px">Qozon → Samarqand</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:11px;color:var(--mu)">dush</div></div><div class="cv "><span class="av" style="width:44px;height:44px;font-size:14px">AP</span><div class="t"><b>AutoParts</b><p>Yuk hali bormi?</p><div style="font-size:11.5px;color:var(--p);font-weight:600;margin-top:3px">Andijon → Bishkek</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:11px;color:var(--mu)">9 dek</div></div></aside>
+ <section class="cm"><div class="chd"><span class="only-m" style="color:var(--p)"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span><span class="av" style="width:44px;height:44px;font-size:14px">LT</span><div style="flex:1"><b style="font-size:15.5px">LogiTrans Group <span class="ver"><svg class="ic" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span></b><div class="mu" style="font-size:12.5px"><span class="stars"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg></span> 4.9 · <span style="color:var(--ok);font-weight:600">onlayn</span></div></div><span class="btn sm hide-m"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>Profil</span><span class="btn sm"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.78.65 2.62a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.84.31 1.72.53 2.62.65A2 2 0 0 1 22 16.92z"/></svg></span></div>
+  <div class="ctx"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><b>Toshkent → Moskva</b><span class="mu">· Paxta tolasi · 20 t</span><b style="margin-left:auto;color:var(--p2)">$2 800</b></div>
+  <div class="msgs"><span style="align-self:center;font-size:12px;color:var(--mu);background:var(--surf);border:1px solid var(--bd);padding:3px 12px;border-radius:999px">Bugun</span>
+   <div class="b in">Assalomu alaykum! Paxta yuki hali bormi? Bizda 20 t tentli fura bor.<small>10:02</small></div>
+   <div class="b out">Va alaykum assalom! Ha, bor. Yuklash 14-dekabr, 9:00 da Chirchiqda.<small>10:05 ✓✓</small></div>
+   <div class="b in">$2 650 ga rozi bo'lasizmi? To'lov o'tkazma orqali.<small>10:08</small></div>
+   <div class="b out">$2 700 bo'lsa kelishamiz. Mashina raqamini yuboring.<small>10:12 ✓✓</small></div>
+   <div class="typing"><i></i><i></i><i></i></div></div>
+  <div class="cin"><span class="mu"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></span><div class="box">Xabar yozing...</div><span class="send"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span></div></section></div></section>
+<section class="screen d" data-s="mine"><div class="hdr"><div class="logo"><span class="mk"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>Logi<b>Task</b></div>
+ <nav class="nav"><a class=""><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Yuklar</a><a class=""><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Transport</a><a class="on"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>Mening e'lonlarim</a><a class=""><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Xabarlar<i>3</i></a></nav>
+ <div class="hr"><div class="lang"><span class="on">O'zb</span><span>Ўзб</span><span>Рус</span></div>
+ <span class="btn a sm"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>E'lon berish</span><span class="ib only-m"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span class="ib"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="av" style="width:40px;height:40px;font-size:14px">AV</span></div></div>
+<div class="my"><div>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px"><span class="h2">Mening e'lonlarim</span><span class="btn a"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>Yangi e'lon</span></div>
+ <div class="mtabs"><span class="on">Faol · 3</span><span>Muddati tugagan · 5</span><span>Yopilgan · 12</span></div>
+ <div class="card hov ml"><div><div class="rt" style="font-size:17px">Toshkent <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> Moskva</div><div class="mu" style="margin-top:3px">Paxta tolasi · 20 t · Tentli</div>
+   <div style="margin-top:12px;font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;max-width:360px"><span class="mu" style="">7 kundan 6 kun qoldi</span></div><div class="life" style="max-width:360px"><i style="width:85.71428571428571%"></i></div>
+   <div class="stats"><span><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>248 ko'rish</span><span><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>5 xabar</span><span><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg>12 ulashish</span></div></div>
+   <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px"><b style="font-size:17px;color:var(--p2)">$2 800</b><div class="acts"><span class="ib" title="Tahrirlash"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><span class="ib" title="Takrorlash"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></span><span class="ib tg" title="Telegram"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg></span><span class="ib" title="O'chirish" style="color:var(--red)"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18M6 6l12 12"/></svg></span></div></div></div><div class="card hov ml"><div><div class="rt" style="font-size:17px">Farg'ona <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> Toshkent</div><div class="mu" style="margin-top:3px">Qurilish mollari · 15 t · Ochiq</div>
+   <div style="margin-top:12px;font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;max-width:360px"><span class="mu" style="">7 kundan 3 kun qoldi</span></div><div class="life" style="max-width:360px"><i style="width:42.857142857142854%"></i></div>
+   <div class="stats"><span><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>96 ko'rish</span><span><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>2 xabar</span><span><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg>12 ulashish</span></div></div>
+   <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px"><b style="font-size:17px;color:var(--p2)">4 500 000 so'm</b><div class="acts"><span class="ib" title="Tahrirlash"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><span class="ib" title="Takrorlash"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></span><span class="ib tg" title="Telegram"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg></span><span class="ib" title="O'chirish" style="color:var(--red)"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18M6 6l12 12"/></svg></span></div></div></div><div class="card hov ml"><div><div class="rt" style="font-size:17px">Andijon <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> Bishkek</div><div class="mu" style="margin-top:3px">Ehtiyot qismlar · 5 t</div>
+   <div style="margin-top:12px;font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;max-width:360px"><span class="" style="color:var(--warn)">7 kundan 1 kun qoldi</span></div><div class="life" style="max-width:360px"><i style="width:14.285714285714285%"></i></div>
+   <div class="stats"><span><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>41 ko'rish</span><span><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>0 xabar</span><span><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg>12 ulashish</span></div></div>
+   <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px"><b style="font-size:17px;color:var(--p2)">Kelishiladi</b><div class="acts"><span class="ib" title="Tahrirlash"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><span class="ib" title="Takrorlash"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></span><span class="ib tg" title="Telegram"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-.9-.7-1.6-1.9-1.5z" fill="currentColor" stroke="none"/></svg></span><span class="ib" title="O'chirish" style="color:var(--red)"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18M6 6l12 12"/></svg></span></div><span class="btn sm p">Muddatni uzaytirish</span></div></div>
+</div>
+<aside class="sticky" style="display:flex;flex-direction:column;gap:16px">
+ <div class="card" style="padding:20px"><b style="font-size:16px">Sizning reytingingiz</b><div style="display:flex;gap:10px;align-items:center;margin-top:10px"><b style="font-size:30px">4.8</b><span class="stars"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/></svg></span></div><div class="mu" style="font-size:13px">46 ta baho · 52 ta bitim</div></div>
+ <div class="card" style="padding:20px;background:var(--ink);color:#fff;border-color:var(--ink)"><b style="font-size:16px">Do'st taklif qiling</b><p style="opacity:.75;font-size:13px;margin:6px 0 12px;line-height:1.5">Har bir do'st = e'loningiz 3 kun ro'yxat boshida.</p>
+  <div class="code" style="justify-content:space-between">ALI2026 <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></div><div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;opacity:.85"><span>Taklif qilinganlar: 2</span><span>Bonus: 6 kun TOP</span></div></div>
+</aside></div><div class="ftr"><div class="cols">
+ <div><div class="logo" style="color:#fff"><span class="mk"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>Logi<b>Task</b></div><p style="margin-top:12px;max-width:340px">Yuk egalari va tashuvchilarni bog'laydigan bepul platforma. O'zbekiston, MDH va Yevropa.</p><div class="fmini only-m"><a>Yuklar</a><a>Transport</a><a>Savol-javob</a><a>Telegram</a><a>Shartlar</a></div></div>
+ <div><h5>Yo'nalishlar</h5><a>Toshkent — Moskva</a><a>Toshkent — Olmaota</a><a>Samarqand — Qozon</a><a>Istanbul — Toshkent</a></div>
+ <div><h5>Platforma</h5><a>Yuklar</a><a>Transport</a><a>E'lon berish</a><a>Do'stni taklif qilish</a></div>
+ <div><h5>Yordam</h5><a>Savol-javob</a><a>+998 71 200-00-00</a><a>Telegram: @logitask</a><a>Shartlar · Maxfiylik</a></div></div>
+ <div class="bot"><span>© 2026 LogiTask. Barcha huquqlar himoyalangan.</span><span>Bepul · Ro'yxatdan o'tish 1 daqiqa</span></div></div><div class="tabbar"><span class=""><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Yuklar</span><span class=""><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>Transport</span><span><span class="fab"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg></span></span><span class=""><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chat<i>3</i></span><span class="on"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>Profil</span></div></section>
+</div></div></main></div><script id="state" type="application/json">{}</script><script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const dev=$('#device'), KEY='logitask-dizayn-v4';
+const CITIES=["Toshkent","Toshkent viloyati","Toshqo'rg'on","Samarqand","Buxoro","Andijon","Namangan","Farg'ona","Qo'qon","Nukus","Qarshi","Termiz","Navoiy","Jizzax","Guliston","Urganch","Chirchiq","Angren","Moskva","Sankt-Peterburg","Qozon","Yekaterinburg","Novosibirsk","Olmaota","Astana","Chimkent","Bishkek","O'sh","Dushanbe","Xo'jand","Ashxobod","Minsk","Boku","Istanbul","Varshava","Berlin","Riga","Urumchi","Qashqar","Tehron","Dubay"];
+const S={theme:'light',style:'mixed',hero:'truck',font:'Inter',anim:'on',radius:14,colors:{},screen:'home',device:'desktop',himg:''};
+
+function save(){ $$('.msheet.open',dev).forEach(m=>m.classList.remove('open')); try{ localStorage.setItem(KEY, JSON.stringify({S, html: dev.innerHTML})); }catch(e){} }
+let t; const saveSoon=()=>{clearTimeout(t);t=setTimeout(save,500);};
+function apply(){
+ dev.dataset.theme=S.theme; dev.dataset.hero=S.hero; dev.dataset.anim=S.anim; dev.dataset.device=S.device;
+ dev.style.setProperty('--r',S.radius+'px'); $('#rv').textContent=S.radius; $('#radius').value=S.radius;
+ dev.style.setProperty('--font',S.font); dev.style.setProperty('--g', S.style==='modern'?1.25:1);
+ Object.entries(S.colors).forEach(([k,v])=>{dev.style.setProperty(k,v); const i=$('[data-color="'+k+'"]'); if(i){i.value=v; i.nextElementSibling.nextElementSibling.textContent=v;}});
+ if(S.himg) dev.style.setProperty('--himg','url('+S.himg+')');
+ $$('.opts[data-set]').forEach(g=>$$('button',g).forEach(b=>b.classList.toggle('on',b.dataset.v===String(S[g.dataset.set]))));
+ $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.screen));
+ $$('.screen',dev).forEach(s=>s.classList.toggle('on',s.dataset.s===S.screen));
+ $$('#dev button').forEach(b=>b.classList.toggle('on',b.dataset.d===S.device));
+ fit();
+}
+function setView(v){ $$('.listing:not([data-fixed])',dev).forEach(l=>{l.dataset.view=v; $$('.vseg button',l).forEach(b=>b.classList.toggle('on',b.dataset.v===v));}); }
+
+// Avval saqlangan holatni tiklash
+try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ Object.assign(S,d.S); if(d.html) dev.innerHTML=d.html; } }catch(e){}
+
+$$('.opts[data-set]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return;
+ if(b.id==='customBtn'){ $('#bgfile').click(); return; }
+ S[g.dataset.set]=b.dataset.v; if(g.dataset.set==='style') setView(b.dataset.v==='modern'?'cards':'table'); apply(); save();}));
+$('#bgfile').addEventListener('change',e=>{const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{S.himg=r.result; S.hero='custom'; apply(); save();}; r.readAsDataURL(f);});
+$$('[data-color]').forEach(i=>i.addEventListener('input',()=>{S.colors[i.dataset.color]=i.value; apply(); saveSoon();}));
+$('[data-preset]').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; const [p,p2,a,ink]=b.dataset.pal.split(','); S.colors={'--p':p,'--p2':p2,'--a':a,'--ink':ink}; apply(); save();});
+$('#radius').addEventListener('input',e=>{S.radius=+e.target.value; apply(); saveSoon();});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; S.screen=b.dataset.s; apply(); save(); $('.stage').scrollTo(0,0); window.scrollTo(0,0);});
+$('#dev').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; S.device=b.dataset.d; apply(); save();});
+$('#panelBtn').addEventListener('click',()=>{$('#panel').classList.toggle('hide'); fit();});
+
+// Ro'yxat ko'rinishi (jadval / kartochka)
+dev.addEventListener('click',e=>{const b=e.target.closest('.vseg button'); if(b && !document.body.classList.contains('editing')){ const l=b.closest('.listing'); l.dataset.view=b.dataset.v; $$('.vseg button',l).forEach(x=>x.classList.toggle('on',x===b)); saveSoon(); }});
+
+// Filtrlar oynasi (telefon)
+dev.addEventListener('click',e=>{ if(document.body.classList.contains('editing')) return; const sh=e.target.closest('.screen')&&e.target.closest('.screen').querySelector('.msheet'); if(!sh) return;
+ if(e.target.closest('[data-sheet]')){ sh.classList.add('open'); } else if(e.target.closest('.msheet .dim')||e.target.closest('.shb .btn')){ sh.classList.remove('open'); } });
+
+// Shahar avtomatik takliflari
+function acRender(inp){ const box=inp.closest('.f').querySelector('.ac'); const q=inp.value.trim().toLowerCase();
+ if(!q){ box.classList.remove('open'); return; }
+ const items=CITIES.filter(c=>c.toLowerCase().startsWith(q)).slice(0,5);
+ box.innerHTML=items.map(c=>'<div data-c="'+c+'">📍 '+c+'</div>').join('')||'<div>Topilmadi</div>'; box.classList.add('open'); }
+dev.addEventListener('input',e=>{ if(e.target.classList.contains('acin')) acRender(e.target); else saveSoon(); });
+dev.addEventListener('focusin',e=>{ if(e.target.classList.contains('acin')) acRender(e.target); });
+dev.addEventListener('mousedown',e=>{const it=e.target.closest('.ac div[data-c]'); if(it){ const inp=it.closest('.f').querySelector('.acin'); inp.value=it.dataset.c; inp.setAttribute('value',it.dataset.c); it.parentElement.classList.remove('open'); e.preventDefault(); saveSoon(); }});
+document.addEventListener('click',e=>{ if(!e.target.closest('.f')) $$('.ac.open',dev).forEach(a=>a.classList.remove('open')); });
+
+// Tahrirlash rejimi
+const del=[];
+$('#editBtn').addEventListener('click',()=>{ const on=!document.body.classList.contains('editing'); document.body.classList.toggle('editing',on); $('#editBtn').classList.toggle('on',on);
+ $$('.screen',dev).forEach(s=>{ if(on) s.setAttribute('contenteditable','true'); else s.removeAttribute('contenteditable'); }); if(!on) save(); });
+dev.addEventListener('click',e=>{ if(e.altKey && document.body.classList.contains('editing')){ e.preventDefault(); const el=e.target.closest('.screen *'); if(el){ del.push([el,el.parentNode,el.nextSibling]); el.remove(); save(); } } },true);
+$('#undoDel').addEventListener('click',()=>{const d=del.pop(); if(d){ d[1].insertBefore(d[0],d[2]); save(); }});
+
+// Animatsiya namoyishi
+const NEW=[['18.12','— 20.12','Navoiy','UZ','Dushanbe','TJ','560 km','Sement','20 t','Tentli','$1 200','Naqd','NC','NavoiyCem','4.8'],['19.12','— 22.12','Toshkent','UZ','Riga','LV','5 120 km','Ip-kalava','22 t · 70 m³','Konteyner','$4 900',"O'tkazma",'UT','UzTextile','4.9']];
+let ni=0;
+function simNew(){ const l=$('.screen.on .listing .rows',dev)||$('.listing .rows',dev); const tpl=l.querySelector('.row'); if(!tpl)return;
+ const r=NEW[ni++%NEW.length]; const c=tpl.cloneNode(true); c.classList.remove('new'); void c.offsetWidth; c.classList.add('new');
+ c.querySelector('.dt b').textContent=r[0]; c.querySelector('.dt small').textContent=r[1];
+ c.querySelector('.rt').innerHTML=c.querySelector('.rt').innerHTML.replace(/^[^<]+/, r[2]+' ');
+ const rt=c.querySelector('.rt'); const sm=rt.querySelectorAll('small'); sm[0].textContent=r[3]; sm[1].textContent=r[5];
+ const nodes=[...rt.childNodes]; nodes[nodes.length-3].textContent=r[4]+' ';
+ c.querySelector('.sub').lastChild.textContent=r[6]; c.querySelector('.cg b').textContent=r[7]; c.querySelector('.cg span').textContent=r[8];
+ c.querySelector('.bd .chip').lastChild.textContent=r[9]; c.querySelector('.pr b').textContent=r[10]; c.querySelector('.pr span').textContent=r[11];
+ c.querySelector('.co .av').textContent=r[12]; c.querySelector('.co b').firstChild.textContent=r[13]+' ';
+ l.prepend(c); if(l.children.length>8) l.lastElementChild.remove(); }
+$('#simNew').addEventListener('click',()=>{ if(S.screen!=='home'){S.screen='home';apply();} simNew(); });
+$('#simLoad').addEventListener('click',()=>{ if(S.screen!=='home'){S.screen='home';apply();} const l=$('.listing',dev); l.classList.add('loading'); setTimeout(()=>l.classList.remove('loading'),2200); });
+setInterval(()=>{ if(S.anim==='on' && S.screen==='home' && !document.body.classList.contains('editing') && document.visibilityState==='visible') simNew(); },15000);
+
+// Saqlash: PNG va HTML
+function loadH2C(){ return new Promise((ok,err)=>{ if(window.html2canvas) return ok(); const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; s.onload=ok; s.onerror=()=>err(new Error('Internet kerak')); document.head.appendChild(s); }); }
+async function png(){ try{ await loadH2C(); const z=$('.zoomwrap'); const old=z.style.zoom; z.style.zoom=1;
+  const c=await html2canvas(dev,{scale:2,useCORS:true,backgroundColor:null}); z.style.zoom=old;
+  const a=document.createElement('a'); a.download='LogiTask-'+S.screen+'-'+S.device+'.png'; a.href=c.toDataURL('image/png'); a.click(); }
+ catch(e){ alert('PNG saqlab bo\'lmadi: '+e.message+'. Muqobil: macOS\'da Cmd+Shift+4 bilan skrinshot oling.'); } }
+$('#savePng').addEventListener('click',png); $('#savePng2').addEventListener('click',png);
+$('#saveHtml').addEventListener('click',()=>{ save(); const doc=document.documentElement.cloneNode(true);
+ doc.querySelector('body').classList.remove('editing'); doc.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
+ const st=doc.querySelector('#state'); if(st) st.textContent=JSON.stringify(S);
+ const blob=new Blob(['<!doctype html>\n'+doc.outerHTML],{type:'text/html'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='LogiTask-dizayn.html'; a.click(); });
+$('#reset').addEventListener('click',()=>{ if(confirm('Barcha o\'zgarishlar o\'chadi. Davom etasizmi?')){ try{localStorage.removeItem(KEY);}catch(e){} location.reload(); } });
+
+// Ekranga moslash (masshtab)
+function fit(){ const z=$('.zoomwrap'); const w=$('.stage').clientWidth-56; const h=window.innerHeight-120;
+ const dw={phone:414,tablet:876,desktop:1440}[S.device]; const dh={phone:892,tablet:1236,desktop:1e9}[S.device]; z.style.zoom=Math.min(1,w/dw,S.device==='desktop'?1:h/dh); }
+window.addEventListener('resize',fit);
+// Manzil orqali: LogiTask-dizayn.html#add&phone&dark
+location.hash.slice(1).split('&').forEach(p=>{ if(['home','add','detail','auth','chat','mine'].includes(p)) S.screen=p; if(p==='phone'||p==='desktop'||p==='tablet') S.device=p; if(p==='sheet') setTimeout(()=>{const m=document.querySelector('.msheet'); if(m) m.classList.add('open');},50); if(p==='dark'||p==='light') S.theme=p; if(p==='modern') S.style=p; if(['waves','grad','tint','white','black','truck'].includes(p)) S.hero=p; if(p==='noanim') S.anim='off'; if(p==='nopanel') document.getElementById('panel').classList.add('hide'); });
+setView(S.style==='modern'?'cards':'table');
+apply();
+})();</script></body></html>

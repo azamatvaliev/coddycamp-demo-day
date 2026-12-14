@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { HelpCircle, CalendarDays, Columns3, FolderKanban, LayoutDashboard, ListChecks, LogOut, Moon, Phone, Plus, Sun, Truck, User } from 'lucide-react';
+import { HelpCircle, MoreHorizontal, Package, Truck as TruckIcon, Columns3, FolderKanban, LayoutDashboard, ListChecks, LogOut, Moon, Phone, Plus, Sun, Truck, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useT } from '../i18n/LangContext';
@@ -10,10 +10,11 @@ import { Avatar, LangSwitch } from './ui';
 
 const NAV = [
   { to: '/', key: 'dashboard', icon: LayoutDashboard, end: true },
+  { to: '/cargo', key: 'cargo', icon: Package, label: 'nav2.cargo' },
+  { to: '/transport', key: 'transport', icon: TruckIcon, label: 'nav2.transport' },
   { to: '/projects', key: 'projects', icon: FolderKanban },
   { to: '/tasks', key: 'tasks', icon: ListChecks },
   { to: '/board', key: 'board', icon: Columns3 },
-  { to: '/calendar', key: 'calendar', icon: CalendarDays },
 ];
 
 export function Logo({ light }) {
@@ -36,10 +37,11 @@ export function Footer() {
         </div>
         <div>
           <h4>{t('footer.product')}</h4>
+          <Link to="/cargo">{t('nav2.cargo')}</Link>
+          <Link to="/transport">{t('nav2.transport')}</Link>
           <Link to="/projects">{t('nav.projects')}</Link>
           <Link to="/tasks">{t('nav.tasks')}</Link>
           <Link to="/board">{t('nav.board')}</Link>
-          <Link to="/calendar">{t('nav.calendar')}</Link>
         </div>
         <div>
           <h4>{t('footer.help')}</h4>
@@ -63,11 +65,16 @@ export default function Layout({ children }) {
   const { theme, toggle } = useTheme();
   const { t } = useT();
   const [menu, setMenu] = useState(false);
+  const [more, setMore] = useState(false);
   const ref = useRef(null);
+  const moreRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const onClick = (e) => ref.current && !ref.current.contains(e.target) && setMenu(false);
+    const onClick = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setMenu(false);
+      if (moreRef.current && !moreRef.current.contains(e.target)) setMore(false);
+    };
     document.addEventListener('mousedown', onClick);
     return () => document.removeEventListener('mousedown', onClick);
   }, []);
@@ -92,8 +99,8 @@ export default function Layout({ children }) {
         <div className="container header-inner">
           <Logo />
           <nav className="mainnav">
-            {NAV.map(({ to, key, icon: Icon, end }) => (
-              <NavLink key={to} to={to} end={end}><Icon size={17} />{t(`nav.${key}`)}</NavLink>
+            {NAV.map(({ to, key, label, icon: Icon, end }) => (
+              <NavLink key={to} to={to} end={end}><Icon size={17} />{t(label || `nav.${key}`)}</NavLink>
             ))}
           </nav>
           <div className="header-right">
@@ -131,11 +138,23 @@ export default function Layout({ children }) {
 
       <Footer />
 
-      {/* Mobil pastki navigatsiya */}
+      {/* Mobil pastki navigatsiya: 4 ta asosiy + "Boshqa" */}
       <nav className="bottomnav">
-        {NAV.map(({ to, key, icon: Icon, end }) => (
-          <NavLink key={to} to={to} end={end}><Icon size={20} /><span>{t(`nav.${key}`)}</span></NavLink>
+        {NAV.slice(0, 4).map(({ to, key, label, icon: Icon, end }) => (
+          <NavLink key={to} to={to} end={end}><Icon size={20} /><span>{t(label || `nav.${key}`)}</span></NavLink>
         ))}
+        <div className="dropdown more-wrap" ref={moreRef}>
+          <button className={`more-btn ${more ? 'active' : ''}`} onClick={() => setMore(!more)}><MoreHorizontal size={20} /><span>{t('nav2.more')}</span></button>
+          {more && (
+            <div className="dropdown-menu more-menu">
+              {NAV.slice(4).map(({ to, key, label, icon: Icon }) => (
+                <button key={to} onClick={() => { setMore(false); navigate(to); }}><Icon size={16} /> {t(label || `nav.${key}`)}</button>
+              ))}
+              <button onClick={() => { setMore(false); navigate('/faq'); }}><HelpCircle size={16} /> {t('footer.faq')}</button>
+              <button onClick={() => { setMore(false); navigate('/profile'); }}><User size={16} /> {t('nav.profile')}</button>
+            </div>
+          )}
+        </div>
       </nav>
     </div>
   );

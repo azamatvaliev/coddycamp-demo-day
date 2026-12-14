@@ -51,7 +51,7 @@ client/src
 ├── context/              AuthContext, ThemeContext
 ├── components/           UI, formalar, Kanban, jadval, filtrlar, hooklar
 └── pages/                Login, Register, Dashboard, Projects, ProjectDetail,
-                          Tasks, Board (Kanban), Calendar, Profile
+                          Tasks, Board (Kanban), Listings, Faq, Profile
 ```
 
 **So'rov oqimi:** React → `api/client.js` (Bearer token) → Express route → `auth` middleware → validator → controller → `access.js` (huquq) → Mongoose → MongoDB → JSON javob.
@@ -60,6 +60,8 @@ client/src
 
 - **User**: name, email (unique), password (bcrypt hash, `select:false`), role (`shipper | carrier | forwarder | manager`), company, phone, avatar, createdAt
 - **Project**: title, description, color, owner → User, members → [User], createdAt
+- **Listing**: type (`cargo | transport`), from/to (city, region, country), dateFrom, dateTo, cargoName, bodyType, weight, volume, price, currency, payment, contactName, contactPhone, note, status, owner → User
+- **Feedback**: name, email, topic, message, user, status
 - **Task**: title, description, status (`todo | in_progress | done`), priority (`low | medium | high`), deadline, project → Project, owner → User, assignee → User, createdAt
 
 Loyiha o'chirilsa, uning vazifalari ham o'chadi.
@@ -71,6 +73,13 @@ Loyiha o'chirilsa, uning vazifalari ham o'chadi.
 | POST | `/api/auth/register` | Ro'yxatdan o'tish |
 | POST | `/api/auth/login` | Kirish → JWT |
 | GET / PUT | `/api/auth/me` | Profil / tahrirlash (ism, parol) |
+| POST | `/api/auth/logout` | Joriy sessiyadan chiqish |
+| GET | `/api/auth/sessions` | Faol qurilmalar |
+| DELETE | `/api/auth/sessions[/:id]` | Bitta / boshqa barcha qurilmalardan chiqarish |
+| POST | `/api/auth/forgot` | Parol tiklash kodi (6 xonali, 15 daqiqa) |
+| POST | `/api/auth/reset` | Kod bilan yangi parol o'rnatish |
+| POST | `/api/auth/google` | Google ID token bilan kirish |
+| GET | `/api/auth/config` | Google Client ID, email test rejimi |
 | POST / DELETE | `/api/auth/me/avatar` | Avatar yuklash / o'chirish |
 | GET / POST | `/api/projects` | Loyihalar ro'yxati / yaratish |
 | GET / PUT / DELETE | `/api/projects/:id` | Bitta loyiha (PUT/DELETE — faqat egasi) |
@@ -80,6 +89,10 @@ Loyiha o'chirilsa, uning vazifalari ham o'chadi.
 | POST | `/api/tasks` | Vazifa yaratish |
 | GET / PUT / DELETE | `/api/tasks/:id` | Bitta vazifa |
 | PATCH | `/api/tasks/:id/status` | Statusni o'zgartirish (Kanban) |
+| GET | `/api/listings?type=cargo|transport&fromRegion=&fromCity=&toRegion=&toCity=&date=&bodyType=&minWeight=&maxWeight=&mine=1&page=` | Yuk/transport e'lonlari (ochiq; mehmonga kontaktlar yashirin) |
+| GET | `/api/listings/counts` | Faol e'lonlar soni |
+| POST / PUT / DELETE | `/api/listings[/:id]` | E'lon qo'shish / tahrirlash / o'chirish (faqat egasi) |
+| POST | `/api/feedback` | Savol-javob formasidan savol yuborish |
 | GET | `/api/stats` | Statistika |
 | GET | `/api/notifications` | Yaqinlashgan / o'tgan dedlaynlar |
 
@@ -90,24 +103,28 @@ Postman: `LogiTask.postman_collection.json` ni import qiling. Login so'rovi toke
 ## 🔒 Xavfsizlik
 
 - Parollar **bcrypt** (12 round) bilan hashlanadi, javoblarda qaytarilmaydi
-- **JWT** autentifikatsiya, barcha shaxsiy marshrutlar `auth` middleware bilan himoyalangan
+- **JWT + sessiyalar**: har bir kirish `Session` hujjati (qurilma, IP, muddat). Chiqish yoki "boshqa qurilmalardan chiqish" tokenni darhol bekor qiladi. "Eslab qolish": 30 kun, aks holda 1 kun
+- **Bloklash**: 5 ta noto'g'ri paroldan keyin hisob 15 daqiqaga bloklanadi
+- **Parolni tiklash**: 6 xonali kod (sha256 hash, 15 daqiqa, 5 urinish), email mavjudligi oshkor qilinmaydi; tiklangach barcha sessiyalar yopiladi
+- **Google orqali kirish**: ID token server tomonida `google-auth-library` bilan tekshiriladi
 - Huquq tekshiruvi: foydalanuvchi faqat o'zi egasi yoki a'zosi bo'lgan loyiha va vazifalarni ko'radi. Loyihani tahrirlash/o'chirish faqat egasiga ruxsat etiladi
 - Validatsiya ham frontendda, ham backendda (`express-validator`)
 - `helmet`, CORS whitelist, rate limit (login: 15 daqiqada 20 urinish), NoSQL injection sanitizatsiyasi, JSON hajmi cheklovi
 - Maxfiy ma'lumotlar `.env` da saqlanadi
 
-## ⭐ Qo'shimcha funksiyalar (8 tadan 8 tasi)
+## ⭐ Qo'shimcha funksiyalar 
 
 1. 📊 Statistika: bajarilish foizi, status va prioritet bo'yicha, loyihalar progressi, 7 kunlik grafik
 2. 🗂 Kanban doska
 3. 🖱 Drag & Drop orqali statusni o'zgartirish (mobilda: tugmalar)
-4. 📅 Dedlaynlar kalendari (kunni bosib vazifa qo'shish mumkin)
-5. 🔔 Dedlayn bildirishnomalari (3 kun ichidagi va muddati o'tgan vazifalar)
-6. 👥 Birgalikda ishlash: email orqali a'zo qo'shish, mas'ul shaxs biriktirish
-7. 🖼 Avatar yuklash (MongoDB'da base64, 1 MB gacha)
-8. 🌗 Yorug' va qorong'i mavzu
-9. 🌐 Ikki til (UZ / RU): interfeys `client/src/i18n/translations.js` da, backend xatolari `Accept-Language` sarlavhasi bo'yicha tarjima qilinadi (`server/src/utils/i18n.js`)
-10. 🧭 ATI uslubidagi 2 qadamli ro'yxatdan o'tish: faoliyat turini tanlash, keyin ma'lumotlar, parol kuchi ko'rsatkichi
+4. 🔔 Dedlayn bildirishnomalari (3 kun ichidagi va muddati o'tgan vazifalar)
+5. 👥 Birgalikda ishlash: email orqali a'zo qo'shish, mas'ul shaxs biriktirish
+6. 🖼 Avatar yuklash (MongoDB'da base64, 1 MB gacha)
+7. 🌗 Yorug' va qorong'i mavzu
+8. 🌐 Ikki til (UZ / RU): interfeys `client/src/i18n/translations.js` da, backend xatolari `Accept-Language` sarlavhasi bo'yicha tarjima qilinadi (`server/src/utils/i18n.js`)
+9. 📦 Yuk va 🚚 transport e'lonlari: "Qayerdan → Qayerga" qidiruv (mintaqa/shahar, sana, kuzov, og'irlik), kontaktlar faqat ro'yxatdan o'tganlarga
+10. ❓ Savol-javob sahifasi (qidiruv, toifalar, savol yuborish formasi → MongoDB)
+11. 🧭 ATI uslubidagi 2 qadamli ro'yxatdan o'tish: faoliyat turini tanlash, keyin ma'lumotlar, parol kuchi ko'rsatkichi
 
 ## 🌐 Deploy (Render + MongoDB Atlas)
 

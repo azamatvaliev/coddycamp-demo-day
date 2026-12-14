@@ -9,10 +9,11 @@ import Projects from './pages/Projects';
 import ProjectDetail from './pages/ProjectDetail';
 import Tasks from './pages/Tasks';
 import Board from './pages/Board';
-import CalendarPage from './pages/Calendar';
 import Profile from './pages/Profile';
 import NotFound from './pages/NotFound';
 import Faq from './pages/Faq';
+import Listings from './pages/Listings';
+import ForgotPassword from './pages/ForgotPassword';
 import Legal from './pages/Legal';
 import PublicShell from './components/PublicShell';
 
@@ -49,6 +50,9 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/forgot" element={<ForgotPassword />} />
+      <Route path="/cargo" element={<Public><Listings type="cargo" /></Public>} />
+      <Route path="/transport" element={<Public><Listings type="transport" /></Public>} />
       <Route path="/faq" element={<Public><Faq /></Public>} />
       <Route path="/terms" element={<Public><Legal kind="terms" /></Public>} />
       <Route path="/privacy" element={<Public><Legal kind="privacy" /></Public>} />
@@ -58,7 +62,6 @@ export default function App() {
         <Route path="projects/:id" element={<ProjectDetail />} />
         <Route path="tasks" element={<Tasks />} />
         <Route path="board" element={<Board />} />
-        <Route path="calendar" element={<CalendarPage />} />
         <Route path="profile" element={<Profile />} />
         <Route path="*" element={<NotFound />} />
       </Route>

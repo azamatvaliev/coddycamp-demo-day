@@ -1,6 +1,22 @@
 import axios from 'axios';
 import { getLang, tr } from '../i18n/LangContext';
 
+// Token: "eslab qolish" bo'lsa localStorage (30 kun), aks holda sessionStorage (brauzer yopilguncha)
+export const tokenStore = {
+  get() {
+    try { return localStorage.getItem('token') || sessionStorage.getItem('token'); } catch { return null; }
+  },
+  set(token, remember) {
+    try {
+      this.clear();
+      (remember ? localStorage : sessionStorage).setItem('token', token);
+    } catch { /* */ }
+  },
+  clear() {
+    try { localStorage.removeItem('token'); sessionStorage.removeItem('token'); } catch { /* */ }
+  },
+};
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
   timeout: 15000,
@@ -8,7 +24,7 @@ const api = axios.create({
 
 // Har bir so'rovga JWT token qo'shish
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = tokenStore.get();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   config.headers['Accept-Language'] = getLang(); // backend xatolari shu tilda qaytadi
   return config;
@@ -18,8 +34,10 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (error) => {
-    if (error.response?.status === 401 && !error.config.url.includes('/auth/login')) {
-      localStorage.removeItem('token');
+    const url = error.config?.url || '';
+    const publicAuth = ['/auth/login', '/auth/google', '/auth/reset', '/auth/forgot', '/auth/register'].some((p) => url.includes(p));
+    if (error.response?.status === 401 && !publicAuth && tokenStore.get()) {
+      tokenStore.clear();
       window.dispatchEvent(new Event('auth:logout'));
     }
     return Promise.reject(error);
@@ -38,6 +56,15 @@ export const fieldErrors = (err) =>
   Object.fromEntries((err.response?.data?.errors || []).map((e) => [e.field, e.message]));
 
 export const authApi = {
+  config: () => api.get('/auth/config').then((r) => r.data),
+  google: (credential, role) => api.post('/auth/google', { credential, role }).then((r) => r.data),
+  forgot: (email) => api.post('/auth/forgot', { email }).then((r) => r.data),
+  reset: (data) => api.post('/auth/reset', data).then((r) => r.data),
+  logout: () => api.post('/auth/logout').then((r) => r.data),
+  sessions: () => api.get('/auth/sessions').then((r) => r.data.sessions),
+  revokeSession: (id) => api.delete(`/auth/sessions/${id}`).then((r) => r.data),
+  revokeOthers: () => api.delete('/auth/sessions').then((r) => r.data),
+  updateMeFull: (data) => api.put('/auth/me', data).then((r) => r.data),
   login: (data) => api.post('/auth/login', data).then((r) => r.data),
   register: (data) => api.post('/auth/register', data).then((r) => r.data),
   me: () => api.get('/auth/me').then((r) => r.data.user),
@@ -80,4 +107,12 @@ export default api;
 
 export const feedbackApi = {
   send: (data) => api.post('/feedback', data).then((r) => r.data),
+};
+
+export const listingApi = {
+  list: (params) => api.get('/listings', { params: clean(params) }).then((r) => r.data),
+  counts: () => api.get('/listings/counts').then((r) => r.data.counts),
+  create: (data) => api.post('/listings', data).then((r) => r.data.item),
+  update: (id, data) => api.put(`/listings/${id}`, data).then((r) => r.data.item),
+  remove: (id) => api.delete(`/listings/${id}`).then((r) => r.data),
 };

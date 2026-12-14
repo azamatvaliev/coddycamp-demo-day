@@ -1,0 +1,367 @@
+// LogiTask — yuk va transport birjasi
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Foydalanuvchi roli
+enum Role {
+  SHIPPER // Yuk egasi
+  CARRIER // Mashina egasi (tashuvchi)
+  DISPATCHER // Dispetcher / ekspeditor
+  ADMIN
+}
+
+enum Lang {
+  UZ // o'zbek (lotin)
+  UZC // o'zbek (kirill)
+  RU
+}
+
+enum ListingType {
+  CARGO // yuk e'loni
+  TRANSPORT // bo'sh mashina e'loni
+}
+
+enum ListingStatus {
+  ACTIVE
+  CLOSED // egasi yopgan
+  REMOVED // admin o'chirgan
+}
+
+/// Yuk turi (toifasi)
+enum CargoCategory {
+  FOOD
+  FRUIT_VEG
+  GRAIN
+  DRINKS
+  FURNITURE
+  DISHES
+  APPLIANCES
+  TEXTILE
+  COTTON
+  BUILDING
+  METAL
+  EQUIPMENT
+  CHEMICALS
+  CONSUMER
+  AUTO
+  MOVING
+  OTHER
+}
+
+/// Transport turi: yuk mashinasi, yarim tirkama (fura), tirkamali
+enum VehicleKind {
+  TRUCK
+  SEMI
+  HITCH
+  WAGON // temir yo'l vagoni
+}
+
+/// Yuklash usuli: alohida mashina, dogruz, dogruz mumkin
+enum LoadMode {
+  FULL
+  PARTIAL
+  PARTIAL_OK
+}
+
+enum PriceUnit {
+  TOTAL
+  PER_KM
+  PER_TON
+}
+
+enum Messenger {
+  TELEGRAM
+  WHATSAPP
+  VIBER
+}
+
+enum BodyType {
+  TENT
+  REFRIGERATOR
+  ISOTHERM
+  CONTAINER
+  OPEN
+  TANKER
+  CAR_CARRIER
+  COVERED_WAGON // yopiq vagon
+  GONDOLA // yarim vagon (полувагон)
+  PLATFORM // platforma
+  HOPPER // xopper
+  OTHER
+}
+
+enum Currency {
+  UZS
+  USD
+  RUB
+  KZT
+}
+
+enum Payment {
+  CASH
+  TRANSFER
+  CARD
+  NEGOTIABLE
+}
+
+enum LocationKind {
+  REGION // viloyat (va Toshkent shahri)
+  DISTRICT // tuman / shahar
+  CITY // xorijiy shahar
+  COUNTRY // davlat (tanlansa — shu davlatning barcha joylari)
+}
+
+enum ComplaintStatus {
+  OPEN
+  RESOLVED
+}
+
+model User {
+  id               String    @id @default(cuid())
+  name             String
+  phone            String?   @unique // +998901234567 ko'rinishida
+  phoneVerified    Boolean   @default(false)
+  email            String?   @unique
+  passwordHash     String?
+  telegramChatId   String?   @unique
+  role             Role      @default(SHIPPER)
+  company          String?
+  avatarVersion    Int       @default(0) // 0 — rasm yo'q; rasm Avatar jadvalida
+  lang             Lang      @default(UZ)
+  referralCode     String    @unique
+  referredById     String?
+  referredBy       User?     @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referrals        User[]    @relation("Referrals")
+  boostDays        Int       @default(0) // do'st taklif qilish bonusi: e'lonni tepaga chiqarish kunlari
+  isBlocked        Boolean   @default(false)
+  deletedAt        DateTime? // hisob o'chirilgan (ma'lumotlar anonimlashtiriladi)
+  referralRewarded Boolean   @default(false) // taklif qilgan odamga bonus berildimi (telefon tasdiqlanganda)
+  failedLogins     Int       @default(0)
+  lockedUntil      DateTime?
+  lastSeenAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  sessions        Session[]
+  listings        Listing[]
+  convAsStarter   Conversation[] @relation("ConvStarter")
+  convAsOwner     Conversation[] @relation("ConvOwner")
+  messages        Message[]
+  ratingsGiven    Rating[]       @relation("RatingFrom")
+  ratingsReceived Rating[]       @relation("RatingTo")
+  complaints      Complaint[]
+  avatar          Avatar?
+  verifyCodes     VerifyCode[]
+}
+
+/// Profil rasmi (alohida jadval — foydalanuvchi qatorlari yengil bo'lishi uchun)
+model Avatar {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mime      String
+  data      Bytes
+  updatedAt DateTime @updatedAt
+}
+
+enum CodePurpose {
+  LINK_PHONE // email foydalanuvchisi telefonini tasdiqlaydi
+  RESET_PASSWORD
+}
+
+/// Tasdiqlash kodlari (telefon ulash, parolni tiklash)
+model VerifyCode {
+  id         String      @id @default(cuid())
+  userId     String
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose    CodePurpose
+  target     String // telefon raqami yoki email
+  codeHash   String
+  attempts   Int         @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime    @default(now())
+
+  @@index([userId, purpose, createdAt])
+}
+
+/// Har bir kirish (qurilma) — alohida sessiya; chiqishda o'chiriladi
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent String?
+  ip        String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// Telefon orqali kirish kodi (Telegram'ga yuboriladi). Kod hash ko'rinishida saqlanadi
+model LoginCode {
+  id         String    @id @default(cuid())
+  phone      String
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+}
+
+/// Telegram botga /start bosib telefonini ulashgan foydalanuvchilar (kod yuborish uchun)
+model TelegramLink {
+  phone     String   @id
+  chatId    String   @unique
+  createdAt DateTime @default(now())
+}
+
+model Location {
+  id       String       @id // slug: "uz-toshkent-sh", "ru-moskva"
+  kind     LocationKind
+  country  String // ISO kod: UZ, RU, KZ ...
+  parentId String?
+  parent   Location?    @relation("LocationTree", fields: [parentId], references: [id])
+  children Location[]   @relation("LocationTree")
+  nameUz   String
+  nameUzc  String
+  nameRu   String
+  sort     Int          @default(0)
+  lat      Float? // kenglik (GeoNames)
+  lng      Float? // uzunlik
+
+  listingsFrom  Listing[] @relation("ListingFrom")
+  listingsTo    Listing[] @relation("ListingTo")
+  listingsFrom2 Listing[] @relation("ListingFrom2")
+  listingsTo2   Listing[] @relation("ListingTo2")
+
+  @@index([parentId])
+  @@index([country])
+}
+
+model Listing {
+  id           String         @id @default(cuid())
+  type         ListingType
+  status       ListingStatus  @default(ACTIVE)
+  ownerId      String
+  owner        User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  fromId       String
+  from         Location       @relation("ListingFrom", fields: [fromId], references: [id])
+  toId         String? // transportda "istalgan joy" bo'lishi mumkin
+  to           Location?      @relation("ListingTo", fields: [toId], references: [id])
+  from2Id      String? // 2-yuklash joyi
+  from2        Location?      @relation("ListingFrom2", fields: [from2Id], references: [id])
+  to2Id        String? // 2-tushirish joyi
+  to2          Location?      @relation("ListingTo2", fields: [to2Id], references: [id])
+  dateFrom     DateTime
+  dateTo       DateTime?
+  cargoName    String?
+  category     CargoCategory?
+  bodyType     BodyType
+  vehicleKind  VehicleKind?
+  trucks       Int            @default(1)
+  loadMode     LoadMode       @default(FULL)
+  lengthM      Decimal?       @db.Decimal(5, 2)
+  widthM       Decimal?       @db.Decimal(5, 2)
+  heightM      Decimal?       @db.Decimal(5, 2)
+  hasGps       Boolean        @default(false)
+  humanitarian Boolean        @default(false) // gumanitar yordam
+  options      String[]       @default([]) // qo'shimcha ma'lumot kodlari (src/listings/options.ts)
+  optionValues Json? // { ADR: "3", PALLETS: "33", LOAD_AT: "09:00" }
+  weightT      Decimal        @db.Decimal(6, 2)
+  volumeM3     Decimal?       @db.Decimal(6, 1)
+  price        Decimal?       @db.Decimal(14, 2)
+  currency     Currency       @default(UZS)
+  payment      Payment        @default(NEGOTIABLE)
+  priceUnit    PriceUnit      @default(TOTAL)
+  contactName  String?
+  contactPhone String
+  messengers   Messenger[]    @default([])
+  note         String?
+  views        Int            @default(0)
+  shares       Int            @default(0)
+  boostedUntil DateTime? // do'st taklif bonusi bilan tepada turadi
+  expiresAt    DateTime // yaratilgandan 7 kun keyin
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  conversations Conversation[]
+  complaints    Complaint[]
+
+  @@index([type, status, expiresAt])
+  @@index([fromId])
+  @@index([toId])
+  @@index([category])
+  @@index([ownerId])
+  @@index([createdAt])
+}
+
+/// Chat: e'lon bo'yicha ikki kishi o'rtasidagi suhbat
+model Conversation {
+  id            String    @id @default(cuid())
+  listingId     String
+  listing       Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  starterId     String // yozishni boshlagan odam
+  starter       User      @relation("ConvStarter", fields: [starterId], references: [id], onDelete: Cascade)
+  ownerId       String // e'lon egasi
+  owner         User      @relation("ConvOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  lastMessageAt DateTime  @default(now())
+  createdAt     DateTime  @default(now())
+  messages      Message[]
+  ratings       Rating[]
+
+  @@unique([listingId, starterId])
+  @@index([starterId])
+  @@index([ownerId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body           String
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+/// Reyting: faqat suhbatdoshlar bir-biriga, har suhbatda bir marta
+model Rating {
+  id             String       @id @default(cuid())
+  fromId         String
+  from           User         @relation("RatingFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  toId           String
+  to             User         @relation("RatingTo", fields: [toId], references: [id], onDelete: Cascade)
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  stars          Int
+  comment        String?
+  createdAt      DateTime     @default(now())
+
+  @@unique([fromId, conversationId])
+  @@index([toId])
+}
+
+model Complaint {
+  id         String          @id @default(cuid())
+  listingId  String
+  listing    Listing         @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reporterId String
+  reporter   User            @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason     String
+  status     ComplaintStatus @default(OPEN)
+  createdAt  DateTime        @default(now())
+
+  @@unique([listingId, reporterId])
+  @@index([status])
+}

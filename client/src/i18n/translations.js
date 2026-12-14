@@ -1,9 +1,9 @@
 // Interfeys tarjimalari: uz — o'zbekcha, ru — ruscha
-import extra from './faq';
+import extra, { listingDict, authDict } from './faq';
 
 const uz = {
   app: { tagline: 'Logistika jamoalari uchun vazifalar boshqaruvi' },
-  nav: { dashboard: 'Bosh sahifa', projects: 'Loyihalar', tasks: 'Vazifalar', board: 'Kanban', calendar: 'Kalendar', profile: 'Profil', logout: 'Chiqish' },
+  nav: { dashboard: 'Bosh sahifa', projects: 'Loyihalar', tasks: 'Vazifalar', board: 'Kanban', profile: 'Profil', logout: 'Chiqish' },
   top: { theme: 'Mavzu', notifications: 'Bildirishnomalar', addTask: 'Vazifa qo\'shish', addProject: 'Loyiha qo\'shish', search: 'Vazifalarni qidirish', support: 'Yordam: +998 71 200-00-00' },
   common: {
     loading: 'Yuklanmoqda...', error: 'Xatolik', retry: 'Qayta urinish', cancel: 'Bekor qilish', save: 'Saqlash', create: 'Yaratish',
@@ -25,7 +25,7 @@ const uz = {
     haveAccount: 'Hisobingiz bormi?', demo: 'Test akkaunt bilan kirish', demoHint: 'demo@logitask.uz / demo1234',
     or: 'yoki', heroTitle: 'Loyihalar va vazifalar — bitta platformada',
     heroText: 'Reyslar, omborlar va avtopark bo\'yicha vazifalarni rejalashtiring, jamoa bilan ishlang va muddatlarni nazorat qiling.',
-    f1: 'Kanban doska va Drag & Drop', f2: 'Statistika va dedlayn kalendari', f3: 'Jamoa bilan birgalikda ishlash', f4: 'Dedlayn eslatmalari',
+    f1: 'Kanban doska va Drag & Drop', f2: 'Statistika va hisobotlar', f3: 'Jamoa bilan birgalikda ishlash', f4: 'Dedlayn eslatmalari',
     regTitle: 'Ro\'yxatdan o\'tish', regSub: 'Bepul hisob yarating — 2 daqiqa vaqt oladi',
     step1: 'Faoliyat turi', step2: 'Ma\'lumotlar', whoAreYou: 'Siz kimsiz?', whoHint: 'Faoliyat turingizni tanlang — keyin profilda o\'zgartirish mumkin',
     contact: 'Aloqa ma\'lumotlari', account: 'Hisob ma\'lumotlari',
@@ -47,7 +47,7 @@ const uz = {
     projects: 'Loyihalar', ownShared: '{a} o\'zimniki · {b} umumiy', total: 'Jami vazifalar', inProgress: 'Jarayonda', done: 'Bajarildi',
     overdue: 'Muddati o\'tgan', soon: '{n} tasi 3 kun ichida', completion: 'Bajarilish darajasi', completed: 'bajarildi',
     byPriority: 'Prioritet bo\'yicha', last7: 'Oxirgi 7 kunda yaratilgan', progress: 'Loyihalar progressi', all: 'Barchasi',
-    upcoming: 'Yaqin dedlaynlar', calendar: 'Kalendar', noDeadlines: 'Faol dedlaynlar yo\'q', recent: 'So\'nggi vazifalar',
+    upcoming: 'Yaqin dedlaynlar', noDeadlines: 'Faol dedlaynlar yo\'q', recent: 'So\'nggi vazifalar',
     emptyTitle: 'Hali vazifalar yo\'q', emptyText: 'Birinchi loyihangizni yarating va unga vazifalar qo\'shing', createProject: 'Loyiha yaratish',
     promoTitle: 'Jamoangizni taklif qiling — bepul!', promoText: 'Loyihaga hamkasblaringizni email orqali qo\'shing va vazifalarni birga bajaring.',
     promoBtn: 'Loyihalarga o\'tish', weekdays: ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'],
@@ -76,9 +76,7 @@ const uz = {
     viewTable: 'Jadval', viewCards: 'Kartochkalar', changeStatus: 'Statusni o\'zgartirish', author: 'Muallif',
   },
   board: { title: 'Kanban doska', sub: 'Vazifani boshqa ustunga sudrab o\'tkazing — status avtomatik o\'zgaradi', dropHere: 'Vazifani shu yerga torting', noProjects: 'Loyihalar yo\'q', noProjectsText: 'Kanban uchun avval loyiha yarating' },
-  cal: { title: 'Dedlaynlar kalendari', sub: 'Bu oyda {n} ta vazifa muddati', today: 'Bugun', prev: 'Oldingi oy', next: 'Keyingi oy', noTasks: 'Bu kunda dedlayn yo\'q',
-    months: ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'],
-    monthsShort: ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'], weekdays: ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'] },
+  cal: { monthsShort: ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'] },
   dl: { overdue: 'Muddati o\'tgan', today: 'Bugun', left: '{n} kun qoldi' },
   notif: { title: 'Dedlayn eslatmalari', empty: 'Yaqin dedlaynlar yo\'q 🎉', overdue: 'Muddati o\'tgan', due: 'Muddat', toast: '{n} ta vazifaning dedlayni yaqin', toastOverdue: ', {n} tasi muddati o\'tgan' },
   profile: { title: 'Profil', since: 'Ro\'yxatdan o\'tgan: {d}', removeAvatar: 'Avatarni o\'chirish', avatarUpdated: 'Avatar yangilandi', avatarRemoved: 'Avatar o\'chirildi',
@@ -91,7 +89,7 @@ const uz = {
 
 const ru = {
   app: { tagline: 'Управление задачами для логистических команд' },
-  nav: { dashboard: 'Главная', projects: 'Проекты', tasks: 'Задачи', board: 'Канбан', calendar: 'Календарь', profile: 'Профиль', logout: 'Выйти' },
+  nav: { dashboard: 'Главная', projects: 'Проекты', tasks: 'Задачи', board: 'Канбан', profile: 'Профиль', logout: 'Выйти' },
   top: { theme: 'Тема', notifications: 'Уведомления', addTask: 'Добавить задачу', addProject: 'Добавить проект', search: 'Поиск задач', support: 'Поддержка: +998 71 200-00-00' },
   common: {
     loading: 'Загрузка...', error: 'Ошибка', retry: 'Повторить', cancel: 'Отмена', save: 'Сохранить', create: 'Создать',
@@ -113,7 +111,7 @@ const ru = {
     haveAccount: 'Уже есть аккаунт?', demo: 'Войти тестовым аккаунтом', demoHint: 'demo@logitask.uz / demo1234',
     or: 'или', heroTitle: 'Проекты и задачи — на одной платформе',
     heroText: 'Планируйте задачи по рейсам, складам и автопарку, работайте в команде и контролируйте сроки.',
-    f1: 'Канбан-доска и Drag & Drop', f2: 'Статистика и календарь дедлайнов', f3: 'Совместная работа в команде', f4: 'Напоминания о дедлайнах',
+    f1: 'Канбан-доска и Drag & Drop', f2: 'Статистика и отчёты', f3: 'Совместная работа в команде', f4: 'Напоминания о дедлайнах',
     regTitle: 'Регистрация', regSub: 'Создайте бесплатный аккаунт — это займёт 2 минуты',
     step1: 'Вид деятельности', step2: 'Данные', whoAreYou: 'Кто вы?', whoHint: 'Выберите вид деятельности — его можно изменить в профиле',
     contact: 'Контактные данные', account: 'Данные аккаунта',
@@ -135,7 +133,7 @@ const ru = {
     projects: 'Проекты', ownShared: '{a} мои · {b} общие', total: 'Всего задач', inProgress: 'В работе', done: 'Выполнено',
     overdue: 'Просрочено', soon: '{n} в ближайшие 3 дня', completion: 'Уровень выполнения', completed: 'выполнено',
     byPriority: 'По приоритету', last7: 'Создано за 7 дней', progress: 'Прогресс проектов', all: 'Все',
-    upcoming: 'Ближайшие дедлайны', calendar: 'Календарь', noDeadlines: 'Нет активных дедлайнов', recent: 'Последние задачи',
+    upcoming: 'Ближайшие дедлайны', noDeadlines: 'Нет активных дедлайнов', recent: 'Последние задачи',
     emptyTitle: 'Задач пока нет', emptyText: 'Создайте первый проект и добавьте в него задачи', createProject: 'Создать проект',
     promoTitle: 'Пригласите команду — бесплатно!', promoText: 'Добавляйте коллег в проект по email и выполняйте задачи вместе.',
     promoBtn: 'Перейти к проектам', weekdays: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
@@ -164,9 +162,7 @@ const ru = {
     viewTable: 'Таблица', viewCards: 'Карточки', changeStatus: 'Изменить статус', author: 'Автор',
   },
   board: { title: 'Канбан-доска', sub: 'Перетащите задачу в другую колонку — статус изменится автоматически', dropHere: 'Перетащите задачу сюда', noProjects: 'Проектов нет', noProjectsText: 'Для канбана сначала создайте проект' },
-  cal: { title: 'Календарь дедлайнов', sub: 'Дедлайнов в этом месяце: {n}', today: 'Сегодня', prev: 'Предыдущий месяц', next: 'Следующий месяц', noTasks: 'В этот день дедлайнов нет',
-    months: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
-    monthsShort: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'], weekdays: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'] },
+  cal: { monthsShort: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'] },
   dl: { overdue: 'Просрочено', today: 'Сегодня', left: 'Осталось дн.: {n}' },
   notif: { title: 'Напоминания о дедлайнах', empty: 'Ближайших дедлайнов нет 🎉', overdue: 'Просрочено', due: 'Срок', toast: 'У {n} задач скоро дедлайн', toastOverdue: ', просрочено: {n}' },
   profile: { title: 'Профиль', since: 'Зарегистрирован: {d}', removeAvatar: 'Удалить аватар', avatarUpdated: 'Аватар обновлён', avatarRemoved: 'Аватар удалён',
@@ -177,4 +173,4 @@ const ru = {
   notFound: { title: '404 — Страница не найдена', text: 'По этому маршруту груз не доставлен 🚚', home: 'На главную' },
 };
 
-export default { uz: { ...uz, ...extra.uz }, ru: { ...ru, ...extra.ru } };
+export default { uz: { ...uz, ...extra.uz, ...listingDict.uz, ...authDict.uz }, ru: { ...ru, ...extra.ru, ...listingDict.ru, ...authDict.ru } };

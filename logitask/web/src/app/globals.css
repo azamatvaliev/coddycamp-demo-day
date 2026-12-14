@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/* ===== Dizayn tokenlari (tasdiqlangan dizayn: dizayn/LogiTask-dizayn.html) ===== */
+@theme {
+  --color-ink: #06090f;
+  --color-ocean: #0b74c8;
+  --color-deep: #062a4d;
+  --color-aqua: #2dd4bf;
+  --color-sky: #7dd3fc;
+  --color-gold: #d4af6a;
+  --color-bg: #f4f7fb;
+  --color-surf: #ffffff;
+  --color-surf2: #f1f6fa;
+  --color-line: #e1e8ef;
+  --color-muted: #5f6b7a;
+  --color-ok: #16a34a;
+  --color-warn: #d97706;
+  --color-bad: #dc2626;
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+  /* font-display — interfeysdagi qalin yozuvlar (Onest); Unbounded faqat sahifa sarlavhalari va logotip uchun */
+  --font-display: var(--font-onest), system-ui, sans-serif;
+  --font-headline: var(--font-unbounded), var(--font-onest), sans-serif;
+  --radius-xl2: 1.125rem;
+  --shadow-soft: 0 1px 2px rgba(6, 9, 15, .04), 0 8px 24px rgba(6, 9, 15, .05);
+  --shadow-lift: 0 22px 50px rgba(6, 9, 15, .12);
+  --ease-premium: cubic-bezier(.2, .8, .2, 1);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--color-bg); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+/* Raqamlar ustun bo'yicha tekis turishi uchun (narx, sana, og'irlik) */
+.tnum, table, .font-display { font-variant-numeric: tabular-nums; }
+h1, h2, h3 { text-wrap: balance; }
+h1.font-display, h2.font-display, .font-headline { font-family: var(--font-headline); letter-spacing: -0.01em; }
+::selection { background: color-mix(in srgb, var(--color-aqua) 35%, transparent); }
+:focus-visible { outline: 2px solid var(--color-ocean); outline-offset: 2px; border-radius: 6px; }
+
+/* Matnli gradient */
+.text-grad { background: linear-gradient(90deg, var(--color-aqua), var(--color-sky), var(--color-gold), var(--color-aqua)); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 14s linear infinite; }
+.text-brand { background: linear-gradient(90deg, var(--color-aqua), var(--color-ocean)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes shine { to { background-position: 300% 0; } }
+
+/* ===== Aurora hero ===== */
+.aurora { position: absolute; inset: -30%; pointer-events: none; opacity: .72; filter: blur(30px);
+  background:
+    radial-gradient(32% 30% at 22% 28%, color-mix(in srgb, var(--color-aqua) 55%, transparent), transparent 70%),
+    radial-gradient(30% 34% at 70% 22%, color-mix(in srgb, var(--color-ocean) 75%, transparent), transparent 70%),
+    radial-gradient(36% 30% at 55% 80%, rgba(99, 102, 241, .32), transparent 70%);
+  animation: aur 42s ease-in-out infinite alternate; }
+@keyframes aur { 0% { transform: translate(0, 0) rotate(0) scale(1) } 50% { transform: translate(-4%, 3%) rotate(6deg) scale(1.08) } 100% { transform: translate(3%, -2%) rotate(-4deg) scale(1.03) } }
+.hero-grid { position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px);
+  background-size: 56px 56px; mask-image: radial-gradient(80% 70% at 60% 30%, #000, transparent); }
+.spotlight { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(420px circle at var(--mx, 70%) var(--my, 30%), rgba(255,255,255,.05), transparent 60%); }
+.route-dash { stroke-dasharray: 6 10; animation: dash 5s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -32; } }
+
+/* Shisha panel */
+.glass { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); }
+.glass-field { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+
+/* Premium tugma: yaltirash */
+.btn-shine { position: relative; overflow: hidden; isolation: isolate; }
+.btn-shine::after { content: ''; position: absolute; top: 0; left: -80%; width: 50%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-20deg); transition: left .7s var(--ease-premium); z-index: -1; }
+.btn-shine:hover::after { left: 130%; }
+
+/* Logotip chizilishi */
+.logo-path { stroke-dasharray: 62; stroke-dashoffset: 62; animation: ldraw 1.4s .25s var(--ease-premium) forwards; }
+.logo-dot { transform-box: fill-box; transform-origin: center; transform: scale(0); animation: lpop .5s 1.45s cubic-bezier(.3,1.6,.5,1) forwards; }
+@keyframes ldraw { to { stroke-dashoffset: 0; } }
+@keyframes lpop { to { transform: scale(1); } }
+
+/* Marshrut chizilishi */
+.draw { stroke-dashoffset: var(--len, 900); animation: draw 2.2s .4s var(--ease-premium) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* Skelet */
+.skeleton { background: linear-gradient(90deg, var(--color-surf) 25%, var(--color-surf2) 50%, var(--color-surf) 75%); background-size: 200% 100%; animation: shim 1.2s infinite; }
+@keyframes shim { to { background-position: -200% 0; } }
+
+/* Jonli nuqta */
+.live-dot { width: 8px; height: 8px; border-radius: 9999px; background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,.6); animation: pulse 1.8s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
+
+/* "Yangi" belgisi */
+.badge-new { background: linear-gradient(135deg, var(--color-aqua), var(--color-ocean)); animation: newPulse 2.4s ease-in-out infinite; }
+@keyframes newPulse { 50% { box-shadow: 0 4px 18px color-mix(in srgb, var(--color-aqua) 70%, transparent); } }
+
+/* "Yozmoqda" nuqtalari */
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--color-muted); display: inline-block; animation: tdot 1.2s infinite; }
+.typing i:nth-child(2) { animation-delay: .15s } .typing i:nth-child(3) { animation-delay: .3s }
+@keyframes tdot { 0%, 60%, 100% { transform: none; opacity: .4 } 30% { transform: translateY(-5px); opacity: 1 } }
+
+.no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ===== Kinematik fura ko'rinishi ===== */
+@keyframes ken-burns {
+  0% { transform: scale(1.06) translate3d(0, 0, 0); }
+  100% { transform: scale(1.18) translate3d(-2.5%, -1%, 0); }
+}
+.ken-burns { animation: ken-burns 16s ease-in-out infinite alternate; will-change: transform; filter: contrast(1.08) saturate(1.12) brightness(.92); }
+@keyframes speed-streak {
+  0% { transform: translateX(40vw); }
+  100% { transform: translateX(-120vw); }
+}
+.speed-streak {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.95) 40%, rgba(94,234,212,.9) 70%, transparent);
+  animation: speed-streak 2.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .ken-burns, .speed-streak { animation: none; } }
+
+/* ===== Hero: miltillovchi yulduzlar ===== */
+@keyframes twinkle { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
+.star { position: absolute; border-radius: 9999px; background: #fff; animation: twinkle ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .star { animation: none; opacity: .5; } }
+
+/* ===== Kinematik bo'lim: HUD ===== */
+@keyframes hud-scan { 0% { top: -10%; } 100% { top: 110%; } }
+.hud-scan {
+  background: linear-gradient(180deg, transparent, rgba(45,212,191,.07) 45%, rgba(45,212,191,.22) 50%, rgba(45,212,191,.07) 55%, transparent);
+  animation: hud-scan 7s linear infinite;
+}
+@keyframes hud-progress { from { width: 4%; } to { width: 100%; } }
+.hud-progress { animation: hud-progress 13s cubic-bezier(.4,0,.2,1) forwards; }
+@media (prefers-reduced-motion: reduce) { .hud-scan { animation: none; display: none; } .hud-progress { animation: none; width: 60%; } }

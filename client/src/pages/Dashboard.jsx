@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, CheckCircle2, Clock, FolderKanban, ListChecks, Loader, Plus, Search, Users } from 'lucide-react';
-import { errorMessage, statsApi, taskApi } from '../api/client';
+import { Package, Truck, AlertTriangle, ArrowRight, CheckCircle2, Clock, FolderKanban, ListChecks, Loader, Plus, Search, Users } from 'lucide-react';
+import { errorMessage, listingApi, statsApi, taskApi } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useT } from '../i18n/LangContext';
 import { DeadlineLabel, EmptyState, ErrorState, PriorityBadge, Skeleton } from '../components/ui';
@@ -90,6 +90,8 @@ export default function Dashboard() {
   const [upcoming, setUpcoming] = useState([]);
   const [error, setError] = useState('');
   const { projects } = useProjects();
+  const [market, setMarket] = useState(null);
+  useEffect(() => { listingApi.counts().then(setMarket).catch(() => {}); }, []);
 
   const load = useCallback(async () => {
     setError('');
@@ -126,6 +128,21 @@ export default function Dashboard() {
       </div>
 
       <SearchPanel projects={projects} />
+
+      <div className="market">
+        <Link to="/cargo" className="market-card">
+          <span className="market-icon"><Package size={24} /></span>
+          <span><b>{t('lst.cargoTitle')}</b><small>{t('lst.cargoSub')}</small></span>
+          <span className="market-num">{market?.cargo ?? '…'}</span>
+          <ArrowRight size={18} />
+        </Link>
+        <Link to="/transport" className="market-card">
+          <span className="market-icon"><Truck size={24} /></span>
+          <span><b>{t('lst.transportTitle')}</b><small>{t('lst.transportSub')}</small></span>
+          <span className="market-num">{market?.transport ?? '…'}</span>
+          <ArrowRight size={18} />
+        </Link>
+      </div>
 
       {!stats ? <Skeleton rows={3} /> : (
         <>
@@ -213,7 +230,6 @@ export default function Dashboard() {
                 <div className="card">
                   <div className="card-title-row">
                     <h3 className="card-title"><Clock size={16} /> {t('dash.upcoming')}</h3>
-                    <Link to="/calendar" className="link sm">{t('dash.calendar')}</Link>
                   </div>
                   {upcoming.length === 0 ? <p className="muted">{t('dash.noDeadlines')}</p> : (
                     <ul className="upcoming">

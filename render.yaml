@@ -18,5 +18,15 @@ services:
         value: 7d
       - key: CLIENT_URL
         sync: false        # masalan https://logitask.onrender.com
+      - key: GOOGLE_CLIENT_ID
+        sync: false        # ixtiyoriy: Google orqali kirish
+      - key: SMTP_HOST
+        sync: false        # ixtiyoriy: smtp.gmail.com
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_DEV_SHOW
+        value: "false"    # true — tiklash kodi sahifada ko'rinadi (faqat demo uchun)
       - key: SEED_DEMO
         value: "true"     # baza bo'sh bo'lsa demo akkaunt yaratiladi

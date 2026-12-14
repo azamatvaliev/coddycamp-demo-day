@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, BarChart3, Bell, Briefcase, Check, CheckCircle2, Columns3, Eye, EyeOff,
-  Loader2, LogIn, Package, Route, Truck, Users, Zap,
+  Info, Loader2, Lock, LogIn, Package, Route, ShieldAlert, Truck, Users, Zap,
 } from 'lucide-react';
+import GoogleButton from '../components/GoogleButton';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { errorMessage, fieldErrors } from '../api/client';
@@ -14,7 +15,7 @@ import { useT } from '../i18n/LangContext';
 const EMAIL_RX = /^\S+@\S+\.\S+$/;
 const PHONE_RX = /^\+?[\d\s()-]{7,20}$/;
 
-function AuthHeader({ right }) {
+export function AuthHeader({ right }) {
   const { t } = useT();
   return (
     <header className="auth-header">
@@ -30,7 +31,7 @@ function AuthHeader({ right }) {
   );
 }
 
-function PasswordInput({ value, onChange, ...rest }) {
+export function PasswordInput({ value, onChange, ...rest }) {
   const [show, setShow] = useState(false);
   return (
     <div className="pwd">
@@ -42,7 +43,7 @@ function PasswordInput({ value, onChange, ...rest }) {
   );
 }
 
-function strength(p) {
+export function strength(p) {
   let s = 0;
   if (p.length >= 6) s++;
   if (p.length >= 10) s++;
@@ -52,29 +53,71 @@ function strength(p) {
 }
 
 /* ===================== LOGIN ===================== */
+function useCountdown(until) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!until) return undefined;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [until]);
+  if (!until) return null;
+  const left = Math.max(0, Math.ceil((new Date(until).getTime() - now) / 1000));
+  return left;
+}
+
 export function Login() {
-  const { user, login } = useAuth();
+  const { user, login, google } = useAuth();
   const { t } = useT();
   const navigate = useNavigate();
   const location = useLocation();
-  const [v, setV] = useState({ email: '', password: '' });
+  const [v, setV] = useState({ email: '', password: '', remember: true });
   const [errors, setErrors] = useState({});
+  const [alert, setAlert] = useState(null); // { kind, text }
+  const [lockUntil, setLockUntil] = useState(null);
   const [busy, setBusy] = useState(false);
+  const left = useCountdown(lockUntil);
 
-  if (user) return <Navigate to="/" replace />;
+  useEffect(() => { if (left === 0) { setLockUntil(null); setAlert(null); } }, [left]);
+  if (user) return <Navigate to={location.state?.from || '/'} replace />;
+
+  const done = () => {
+    toast.success(t('auth.welcome'));
+    navigate(location.state?.from || '/', { replace: true });
+  };
+
+  // Server xato kodlarini tushunarli xabarga aylantirish
+  const handleError = (err) => {
+    const d = err.response?.data || {};
+    setErrors(fieldErrors(err));
+    if (d.code === 'LOCKED') {
+      setLockUntil(d.lockUntil || new Date(Date.now() + d.minutes * 60000));
+      setAlert({ kind: 'danger', text: t('a2.locked', { m: d.minutes }) });
+    } else if (d.code === 'BAD_CREDENTIALS' && d.attemptsLeft != null) {
+      setAlert({ kind: d.attemptsLeft <= 2 ? 'danger' : 'warn', text: t('a2.attemptsLeft', { n: d.attemptsLeft }) });
+    } else if (d.code === 'GOOGLE_ONLY') {
+      setAlert({ kind: 'info', text: t('a2.googleOnly') });
+    } else {
+      setAlert({ kind: 'danger', text: errorMessage(err) });
+    }
+  };
 
   const doLogin = async (data) => {
     setBusy(true);
+    setAlert(null);
     try {
       await login(data);
-      toast.success(t('auth.welcome'));
-      navigate(location.state?.from || '/', { replace: true });
+      done();
     } catch (err) {
-      setErrors(fieldErrors(err));
-      toast.error(errorMessage(err));
+      handleError(err);
     } finally {
       setBusy(false);
     }
+  };
+
+  const onGoogle = async (credential) => {
+    if (!credential) return toast(t('a2.googleOff'), { icon: 'ℹ️' });
+    setBusy(true);
+    try { await google(credential); done(); } catch (err) { handleError(err); } finally { setBusy(false); }
   };
 
   const submit = (e) => {
@@ -83,7 +126,7 @@ export function Login() {
     if (!EMAIL_RX.test(v.email.trim())) errs.email = t('v.email');
     if (!v.password) errs.password = t('v.passwordRequired');
     setErrors(errs);
-    if (!Object.keys(errs).length) doLogin({ email: v.email.trim(), password: v.password });
+    if (!Object.keys(errs).length) doLogin({ email: v.email.trim(), password: v.password, remember: v.remember });
   };
 
   const features = [
@@ -92,6 +135,7 @@ export function Login() {
     { icon: Users, text: t('auth.f3') },
     { icon: Bell, text: t('auth.f4') },
   ];
+  const mmss = left != null ? `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}` : '';
 
   return (
     <div className="auth-page">
@@ -117,26 +161,42 @@ export function Login() {
               <p className="muted">{t('auth.loginSub')}</p>
             </div>
           </div>
+
+          <GoogleButton onCredential={onGoogle} />
+          <div className="divider"><span>{t('a2.or')}</span></div>
+
+          {alert && (
+            <div className={`alert ${alert.kind}`} role="alert">
+              {alert.kind === 'info' ? <Info size={18} /> : <ShieldAlert size={18} />}
+              <span>{lockUntil && left > 0 ? t('a2.lockedLeft', { t: mmss }) : alert.text}</span>
+            </div>
+          )}
+
           <form onSubmit={submit} noValidate className="form">
             <Field label={t('auth.email')} error={errors.email}>
-              <input type="email" autoComplete="email" value={v.email} placeholder="name@company.uz" autoFocus
+              <input type="email" autoComplete="username" value={v.email} placeholder="name@company.uz" autoFocus
                 onChange={(e) => { setV({ ...v, email: e.target.value }); setErrors({}); }} />
             </Field>
-            <Field label={t('auth.password')} error={errors.password}>
+            <Field label={<span className="label-row">{t('auth.password')}<Link to="/forgot" state={{ email: v.email }} className="link sm">{t('a2.forgot')}</Link></span>} error={errors.password}>
               <PasswordInput autoComplete="current-password" value={v.password} placeholder="••••••"
                 onChange={(e) => { setV({ ...v, password: e.target.value }); setErrors({}); }} />
             </Field>
-            <button className="btn primary block lg" disabled={busy}>
-              {busy ? <Loader2 className="spin" size={18} /> : <LogIn size={18} />} {t('auth.login')}
+            <label className="checkbox">
+              <input type="checkbox" checked={v.remember} onChange={(e) => setV({ ...v, remember: e.target.checked })} />
+              <span>{t('a2.remember')}</span>
+            </label>
+            <button className="btn primary block lg" disabled={busy || (left != null && left > 0)}>
+              {busy ? <Loader2 className="spin" size={18} /> : <LogIn size={18} />} {left > 0 ? mmss : t('auth.login')}
             </button>
           </form>
-          <div className="divider"><span>{t('auth.or')}</span></div>
-          <button className="demo-card" disabled={busy} onClick={() => doLogin({ email: 'demo@logitask.uz', password: 'demo1234' })}>
+
+          <button className="demo-card" disabled={busy} onClick={() => doLogin({ email: 'demo@logitask.uz', password: 'demo1234', remember: false })}>
             <span className="demo-icon"><Zap size={18} /></span>
             <span><b>{t('auth.demo')}</b><small>{t('auth.demoHint')}</small></span>
             <ArrowRight size={18} />
           </button>
           <p className="switch">{t('auth.noAccount')} <Link to="/register">{t('auth.register')}</Link></p>
+          <p className="secure-note"><Lock size={13} /> {t('a2.secure')}</p>
         </section>
       </div>
     </div>
@@ -152,7 +212,7 @@ const ROLES = [
 ];
 
 export function Register() {
-  const { user, register } = useAuth();
+  const { user, register, google } = useAuth();
   const { t } = useT();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
@@ -165,6 +225,15 @@ export function Register() {
     const val = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
     setV({ ...v, [k]: val });
     setErrors({ ...errors, [k]: undefined });
+  };
+
+  const onGoogle = async (credential) => {
+    if (!credential) return toast(t('a2.googleOff'), { icon: 'ℹ️' });
+    try {
+      await google(credential, v.role || undefined);
+      toast.success(t('auth.created'));
+      navigate('/', { replace: true });
+    } catch (err) { toast.error(errorMessage(err)); }
   };
 
   const next = () => {
@@ -238,6 +307,8 @@ export function Register() {
               </div>
               {errors.role && <p className="field-error center">{errors.role}</p>}
               <button className="btn accent block lg" onClick={next}>{t('common.next')} <ArrowRight size={18} /></button>
+              <div className="divider"><span>{t('auth.or')}</span></div>
+              <GoogleButton onCredential={onGoogle} label={t('a2.googleReg')} />
             </div>
           ) : (
             <form className="reg-step form" onSubmit={submit} noValidate>

@@ -1,0 +1,17 @@
+{
+  "name": "logitask",
+  "private": true,
+  "description": "Fast Logistika — yuk va transport birjasi (NestJS + Next.js + PostgreSQL)",
+  "scripts": {
+    "setup": "npm install && npm install --prefix api && npm install --prefix web",
+    "db": "npm run db --prefix api",
+    "db:migrate": "npm run db:migrate --prefix api",
+    "db:seed": "npm run db:seed --prefix api",
+    "dev": "concurrently -n db,api,web -c gray,cyan,magenta \"npm run db --prefix api\" \"wait-on tcp:5433 && npm run start:dev --prefix api\" \"wait-on tcp:4000 && npm run dev --prefix web\"",
+    "build": "npm run build --prefix api && npm run build --prefix web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5",
+    "wait-on": "^8.0.5"
+  }
+}

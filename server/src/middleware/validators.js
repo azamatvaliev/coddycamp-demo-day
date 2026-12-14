@@ -14,6 +14,7 @@ exports.register = [
 ];
 
 exports.login = [
+  body('remember').optional().isBoolean(),
   body('email').trim().isEmail().withMessage('Email noto\'g\'ri').normalizeEmail({ gmail_remove_dots: false }),
   body('password').notEmpty().withMessage('Parolni kiriting'),
 ];

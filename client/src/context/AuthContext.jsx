@@ -1,40 +1,56 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { authApi } from '../api/client';
+import toast from 'react-hot-toast';
+import { authApi, tokenStore } from '../api/client';
+import { tr } from '../i18n/LangContext';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(Boolean(localStorage.getItem('token')));
+  const [loading, setLoading] = useState(Boolean(tokenStore.get()));
 
-  const logout = useCallback(() => {
-    localStorage.removeItem('token');
+  const clear = useCallback(() => {
+    tokenStore.clear();
     setUser(null);
   }, []);
 
-  // Sahifa yangilanganda tokenni tekshirish
+  // Sahifa yangilanganda token va sessiyani tekshirish
   useEffect(() => {
-    if (!localStorage.getItem('token')) return;
-    authApi.me().then(setUser).catch(logout).finally(() => setLoading(false));
-  }, [logout]);
+    if (!tokenStore.get()) return;
+    authApi.me().then(setUser).catch(clear).finally(() => setLoading(false));
+  }, [clear]);
 
+  // Server 401 qaytarsa (sessiya boshqa qurilmadan yopilgan va h.k.)
   useEffect(() => {
-    window.addEventListener('auth:logout', logout);
-    return () => window.removeEventListener('auth:logout', logout);
-  }, [logout]);
+    const onExpired = () => {
+      setUser((u) => {
+        if (u) toast.error(tr('a2.sessionExpired'));
+        return null;
+      });
+    };
+    window.addEventListener('auth:logout', onExpired);
+    return () => window.removeEventListener('auth:logout', onExpired);
+  }, []);
 
-  const handleAuth = ({ token, user: u }) => {
-    localStorage.setItem('token', token);
+  const handleAuth = ({ token, user: u }, remember) => {
+    tokenStore.set(token, remember);
     setUser(u);
+    return u;
   };
 
   const value = {
     user,
     setUser,
     loading,
-    login: async (data) => handleAuth(await authApi.login(data)),
-    register: async (data) => handleAuth(await authApi.register(data)),
-    logout,
+    login: async ({ remember, ...data }) => handleAuth(await authApi.login({ ...data, remember }), remember),
+    register: async (data) => handleAuth(await authApi.register(data), false),
+    google: async (credential, role) => handleAuth(await authApi.google(credential, role), true),
+    applyAuth: handleAuth, // parol tiklangandan keyin
+    logout: async () => {
+      try { await authApi.logout(); } catch { /* token allaqachon yaroqsiz bo'lishi mumkin */ }
+      clear();
+      toast.success(tr('a2.loggedOut'));
+    },
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

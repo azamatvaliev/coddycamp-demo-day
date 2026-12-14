@@ -4,14 +4,17 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const sanitize = require('./middleware/sanitize');
 const { notFound, errorHandler } = require('./middleware/error');
 
 const app = express();
 
 app.set('trust proxy', 1); // Render/Railway kabi proxy ortida to'g'ri IP uchun
-app.use(helmet({ contentSecurityPolicy: false }));
+app.use(helmet({
+  contentSecurityPolicy: false,
+  crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' }, // Google kirish oynasi uchun
+}));
 
 // CORS — faqat ruxsat etilgan frontend manzillari
 const allowed = (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((s) => s.trim());
@@ -37,6 +40,7 @@ app.get('/api/health', (req, res) => res.json({ success: true, status: 'ok', tim
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/projects', require('./routes/projectRoutes'));
 app.use('/api/tasks', require('./routes/taskRoutes'));
+app.use('/api/listings', require('./routes/listingRoutes'));
 app.use('/api/feedback', require('./routes/feedbackRoutes'));
 app.use('/api', require('./routes/statsRoutes'));
 app.use('/api', notFound);

@@ -1,0 +1,32 @@
+# Render Blueprint — Fast Logistika API (NestJS). Sayt Vercel'da, baza Neon'da.
+# Render → New → Blueprint → shu repozitoriyni tanlang. "sync: false" qiymatlarini Render panelida kiritasiz.
+services:
+  - type: web
+    name: logitask-api
+    runtime: node
+    rootDir: api
+    plan: free
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
+    startCommand: npm run start:prod   # migratsiyalar + joylar ro'yxati + admin, keyin server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false        # Neon ulanish satri (…?sslmode=require)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WEB_ORIGIN
+        sync: false        # masalan https://logitask.vercel.app
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: REQUIRE_PHONE
+        value: "true"
+      - key: AUTH_DEV_CODES
+        value: "false"
