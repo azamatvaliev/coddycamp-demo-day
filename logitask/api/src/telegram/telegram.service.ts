@@ -43,6 +43,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
       const phone = normalizePhone(c.phone_number);
       if (!phone) return ctx.reply('Raqam noto\'g\'ri.');
       const chatId = String(ctx.chat.id);
+      await this.releaseChat(chatId, phone);
       await this.prisma.telegramLink.upsert({ where: { phone }, create: { phone, chatId }, update: { chatId } });
       await this.prisma.user.updateMany({ where: { phone }, data: { telegramChatId: chatId } });
       return ctx.reply('✅ Raqamingiz ulandi. Endi saytga qaytib, "Kod olish" tugmasini bosing.', { reply_markup: { remove_keyboard: true } });
@@ -69,6 +70,17 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
       this.log.error(`Kod yuborilmadi: ${(e as Error).message}`);
       return false;
     }
+  }
+
+  /**
+   * Bitta Telegram chat — bitta raqam. Odam raqamini almashtirsa, eski bog'lanish avval uziladi
+   * (aks holda "unique" cheklovi tufayli bot jim qolardi va yangi raqam ulanmasdi).
+   */
+  async releaseChat(chatId: string, phone: string) {
+    await this.prisma.$transaction([
+      this.prisma.telegramLink.deleteMany({ where: { chatId, phone: { not: phone } } }),
+      this.prisma.user.updateMany({ where: { telegramChatId: chatId, OR: [{ phone: null }, { phone: { not: phone } }] }, data: { telegramChatId: null } }),
+    ]);
   }
 
   /** Telefon raqamiga ulangan Telegram chatini topish */

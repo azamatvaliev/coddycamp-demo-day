@@ -1,7 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
 import { Prisma } from '@prisma/client';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 
 /** Yagona xato formati: { statusCode, code, message, errors? } */
 @Catch()
@@ -10,6 +10,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost) {
     const res = host.switchToHttp().getResponse<Response>();
+    const req = host.switchToHttp().getRequest<Request>();
+    const where = `${req.method} ${req.path}`; // so'rov parametrlarisiz — shaxsiy ma'lumot jurnalga tushmasin
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let body: Record<string, unknown> = { code: 'INTERNAL', message: 'Server xatosi' };
 
@@ -37,10 +39,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
         status = HttpStatus.CONFLICT;
         body = { code: 'VALIDATION', message: 'Bunday yozuv allaqachon mavjud' };
       } else {
-        this.log.error(exception);
+        this.log.error(`${where} ${exception.code}: ${exception.message}`);
       }
     } else {
-      this.log.error(exception instanceof Error ? exception.stack : exception);
+      this.log.error(`${where} ${exception instanceof Error ? exception.stack : String(exception)}`);
     }
 
     res.status(status).json({ statusCode: status, ...body });

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { BodyType, CargoCategory, Payment, Prisma, VehicleKind } from '@prisma/client';
 import { AppError } from '../common/app-error';
 import { DAY_MS, LISTING_TTL_DAYS, normalizePhone } from '../common/util';
 import { LocationsService } from '../locations/locations.service';
@@ -14,6 +14,9 @@ const LISTINGS_PER_DAY = 50; // bitta foydalanuvchi kuniga ko'pi bilan (spamga q
 const VIEW_DEDUP_MS = 6 * 3600_000;
 
 const BOOST_DAYS = 3;
+
+/** "TENT,XXX" → faqat mavjud qiymatlar. Noma'lum qiymat bazaga yetib bormaydi */
+const pick = <T extends string>(csv: string, all: Record<string, T>): T[] => csv.split(',').filter((c): c is T => Object.hasOwn(all, c));
 
 @Injectable()
 export class ListingsService {
@@ -60,15 +63,15 @@ export class ListingsService {
     else if (q.fromCountry) where.from = { country: q.fromCountry.toUpperCase() };
     if (q.to) where.toId = { in: await this.locations.expand(q.to) };
     else if (q.toCountry) where.to = { country: q.toCountry.toUpperCase() };
-    if (q.body) where.bodyType = { in: q.body.split(',').filter(Boolean) as Prisma.EnumBodyTypeFilter['in'] };
-    if (q.cat) where.category = { in: q.cat.split(',').filter(Boolean) as Prisma.EnumCargoCategoryNullableFilter['in'] };
-    if (q.vk) where.vehicleKind = { in: q.vk.split(',').filter(Boolean) as Prisma.EnumVehicleKindNullableFilter['in'] };
+    if (q.body) where.bodyType = { in: pick(q.body, BodyType) };
+    if (q.cat) where.category = { in: pick(q.cat, CargoCategory) };
+    if (q.vk) where.vehicleKind = { in: pick(q.vk, VehicleKind) };
     // FULL — alohida mashina kerak/beradi; PARTIAL — dogruz (dogruz va "dogruz mumkin")
     if (q.mode) where.loadMode = q.mode === 'FULL' ? { in: ['FULL', 'PARTIAL_OK'] } : { in: ['PARTIAL', 'PARTIAL_OK'] };
     if (q.gps) where.hasGps = true;
     if (q.hum) where.humanitarian = true;
-    if (q.opt) where.options = { hasEvery: q.opt.split(',').filter((c) => c in OPTIONS) };
-    if (q.pay) where.payment = { in: q.pay.split(',').filter(Boolean) as Prisma.EnumPaymentFilter['in'] };
+    if (q.opt) where.options = { hasEvery: pick(q.opt, OPTIONS as Record<string, string>) };
+    if (q.pay) where.payment = { in: pick(q.pay, Payment) };
     if (q.wMin != null || q.wMax != null) where.weightT = { gte: q.wMin, lte: q.wMax };
     if (q.vMin != null) where.volumeM3 = { gte: q.vMin };
     if (q.cur && (q.pMin != null || q.pMax != null)) {
@@ -199,6 +202,7 @@ export class ListingsService {
     if (dto.dateFrom || dto.dateTo !== undefined) this.validateDates(dateFrom, dateTo);
     await this.validateVia(dto.from2Id, dto.to2Id);
     const opts = this.opts(dto.options, dto.optionValues);
+    if (l.type === 'CARGO' && dto.toId === null) throw AppError.badRequest('VALIDATION', 'Borish joyini tanlang');
     if (l.type === 'CARGO' && dto.category === null) throw AppError.badRequest('VALIDATION', 'Yuk turini tanlang');
     let contactPhone: string | undefined;
     if (dto.contactPhone) {
@@ -237,7 +241,14 @@ export class ListingsService {
 
   async remove(id: string, userId: string) {
     await this.owned(id, userId);
-    await this.prisma.listing.delete({ where: { id } });
+    const chats = await this.prisma.conversation.count({ where: { listingId: id } });
+    if (chats) {
+      // Yozishma va baholar e'longa bog'langan: butunlay o'chirilsa, egasi yomon bahodan qutulib olardi.
+      // Shuning uchun e'lon yashiriladi, aloqa ma'lumotlari tozalanadi
+      await this.prisma.listing.update({ where: { id }, data: { status: 'REMOVED', contactPhone: '', contactName: null, boostedUntil: null } });
+    } else {
+      await this.prisma.listing.delete({ where: { id } });
+    }
     return { ok: true };
   }
 
@@ -249,10 +260,12 @@ export class ListingsService {
     if (user.boostDays < 1) throw AppError.badRequest('NO_BOOST_DAYS', 'Bonus kunlaringiz yo\'q. Do\'stingizni taklif qiling');
     const days = Math.min(BOOST_DAYS, user.boostDays);
     const base = l.boostedUntil && l.boostedUntil > new Date() ? l.boostedUntil.getTime() : Date.now();
-    await this.prisma.$transaction([
-      this.prisma.user.update({ where: { id: userId }, data: { boostDays: { decrement: days } } }),
-      this.prisma.listing.update({ where: { id }, data: { boostedUntil: new Date(base + days * DAY_MS) } }),
-    ]);
+    await this.prisma.$transaction(async (tx) => {
+      // Shartli ayirish: bir vaqtda kelgan so'rovlar bitta bonusni ikki marta sarflay olmaydi
+      const { count } = await tx.user.updateMany({ where: { id: userId, boostDays: { gte: days } }, data: { boostDays: { decrement: days } } });
+      if (!count) throw AppError.badRequest('NO_BOOST_DAYS', 'Bonus kunlaringiz yo\'q. Do\'stingizni taklif qiling');
+      await tx.listing.update({ where: { id }, data: { boostedUntil: new Date(base + days * DAY_MS) } });
+    });
     return this.get(id, userId);
   }
 
@@ -296,7 +309,7 @@ export class ListingsService {
       this.prisma.listing.count({ where: { ...active, type: 'CARGO' } }),
       this.prisma.listing.count({ where: { ...active, type: 'TRANSPORT' } }),
       this.prisma.listing.count({ where: { createdAt: { gte: today }, status: { not: 'REMOVED' } } }),
-      this.prisma.user.count({ where: { isBlocked: false, role: { not: 'ADMIN' } } }),
+      this.prisma.user.count({ where: { isBlocked: false, deletedAt: null, role: { not: 'ADMIN' } } }),
     ]);
     return { cargo, transport, todayNew, users, online: this.presence.onlineCount() };
   }

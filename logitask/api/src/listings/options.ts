@@ -22,7 +22,7 @@ const PALLETS = ['EUR', 'FIN', 'US', 'OTHER'];
 
 /** Noma'lum kodlarni tashlaydi, qiymatlarni tekshiradi. Xato bo'lsa — matn qaytaradi */
 export function cleanOptions(codes: string[] = [], values: Record<string, unknown> = {}): { options: string[]; optionValues: Record<string, string> | null } | string {
-  const options = [...new Set(codes)].filter((c) => c in OPTIONS);
+  const options = [...new Set(codes)].filter((c) => Object.hasOwn(OPTIONS, c));
   const out: Record<string, string> = {};
   for (const c of options) {
     const kind = OPTIONS[c];

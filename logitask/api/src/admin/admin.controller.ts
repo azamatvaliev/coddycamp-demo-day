@@ -1,11 +1,13 @@
 import { Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import type { AdminActionType } from '@prisma/client';
 import { publicView } from '../auth/user-view';
 import { AppError } from '../common/app-error';
 import { CurrentUser, Roles } from '../common/decorators';
 import type { AuthUser } from '../common/decorators';
 import { PrismaService } from '../prisma/prisma.service';
 import { LocationsService } from '../locations/locations.service';
+import { PresenceService } from '../chat/presence.service';
 
 const page = (p?: string) => Math.max(1, parseInt(p ?? '1', 10) || 1);
 const TAKE = 30;
@@ -14,7 +16,12 @@ const TAKE = 30;
 @Roles('ADMIN')
 @Controller('admin')
 export class AdminController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly presence: PresenceService) {}
+
+  /** Kim, nima qildi — keyin tekshirish uchun jurnalga yoziladi */
+  private audit(adminId: string, action: AdminActionType, targetId: string) {
+    return this.prisma.adminAction.create({ data: { adminId, action, targetId } });
+  }
 
   @Get('stats')
   async stats() {
@@ -45,8 +52,11 @@ export class AdminController {
   }
 
   @Post('complaints/:id/resolve') @HttpCode(200)
-  async resolve(@Param('id') id: string) {
-    await this.prisma.complaint.update({ where: { id }, data: { status: 'RESOLVED' } });
+  async resolve(@Param('id') id: string, @CurrentUser() me: AuthUser) {
+    await this.prisma.$transaction([
+      this.prisma.complaint.update({ where: { id }, data: { status: 'RESOLVED' } }),
+      this.audit(me.id, 'RESOLVE_COMPLAINT', id),
+    ]);
     return { ok: true };
   }
 
@@ -67,17 +77,25 @@ export class AdminController {
   }
 
   @Post('listings/:id/remove') @HttpCode(200)
-  async removeListing(@Param('id') id: string) {
+  async removeListing(@Param('id') id: string, @CurrentUser() me: AuthUser) {
     await this.prisma.$transaction([
       this.prisma.listing.update({ where: { id }, data: { status: 'REMOVED' } }),
       this.prisma.complaint.updateMany({ where: { listingId: id }, data: { status: 'RESOLVED' } }),
+      this.audit(me.id, 'REMOVE_LISTING', id),
     ]);
     return { ok: true };
   }
 
   @Post('listings/:id/restore') @HttpCode(200)
-  async restoreListing(@Param('id') id: string) {
-    await this.prisma.listing.update({ where: { id }, data: { status: 'ACTIVE' } });
+  async restoreListing(@Param('id') id: string, @CurrentUser() me: AuthUser) {
+    const l = await this.prisma.listing.findUnique({ where: { id }, select: { contactPhone: true } });
+    if (!l) throw AppError.notFound('E\'lon topilmadi');
+    // Telefoni tozalangan — e'lonni egasining o'zi o'chirgan, uni tiklab bo'lmaydi
+    if (!l.contactPhone) throw AppError.badRequest('VALIDATION', 'Bu e\'lonni egasi o\'chirgan, tiklab bo\'lmaydi');
+    await this.prisma.$transaction([
+      this.prisma.listing.update({ where: { id }, data: { status: 'ACTIVE' } }),
+      this.audit(me.id, 'RESTORE_LISTING', id),
+    ]);
     return { ok: true };
   }
 
@@ -103,13 +121,18 @@ export class AdminController {
     await this.prisma.$transaction([
       this.prisma.user.update({ where: { id }, data: { isBlocked: true } }),
       this.prisma.session.deleteMany({ where: { userId: id } }),
+      this.audit(me.id, 'BLOCK_USER', id),
     ]);
+    this.presence.kick(id);
     return { ok: true };
   }
 
   @Post('users/:id/unblock') @HttpCode(200)
-  async unblock(@Param('id') id: string) {
-    await this.prisma.user.update({ where: { id }, data: { isBlocked: false } });
+  async unblock(@Param('id') id: string, @CurrentUser() me: AuthUser) {
+    await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id }, data: { isBlocked: false } }),
+      this.audit(me.id, 'UNBLOCK_USER', id),
+    ]);
     return { ok: true };
   }
 }

@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Res } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { Transform } from 'class-transformer';
-import { IsIn, IsOptional, IsString, Length, Matches, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, Length, Matches, MaxLength, ValidateIf } from 'class-validator';
 import type { Response } from 'express';
 import { AuthService } from '../auth/auth.service';
 import { ChangePasswordDto, DeleteAccountDto, LinkPhoneVerifyDto, PhoneStartDto, PUBLIC_ROLES } from '../auth/dto';
@@ -13,13 +13,14 @@ import type { AuthUser } from '../common/decorators';
 import { PrismaService } from '../prisma/prisma.service';
 
 const trim = () => Transform(({ value }) => (typeof value === 'string' ? value.trim() : value));
+const IfSent = () => ValidateIf((_, v) => v !== undefined); // null — xato
 const AVATAR_MAX_BYTES = 300 * 1024;
 
 class UpdateMeDto {
-  @IsOptional() @trim() @IsString() @Length(2, 60, { message: 'Ism 2–60 belgi' }) name?: string;
+  @IfSent() @trim() @IsString() @Length(2, 60, { message: 'Ism 2–60 belgi' }) name?: string;
   @IsOptional() @trim() @IsString() @MaxLength(80) company?: string;
-  @IsOptional() @IsIn(PUBLIC_ROLES, { message: 'Rol noto\'g\'ri' }) role?: PublicRole;
-  @IsOptional() @IsIn(['UZ', 'UZC', 'RU']) lang?: 'UZ' | 'UZC' | 'RU';
+  @IfSent() @IsIn(PUBLIC_ROLES, { message: 'Rol noto\'g\'ri' }) role?: PublicRole;
+  @IfSent() @IsIn(['UZ', 'UZC', 'RU']) lang?: 'UZ' | 'UZC' | 'RU';
 }
 
 class AvatarDto {

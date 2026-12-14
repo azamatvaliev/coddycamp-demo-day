@@ -8,6 +8,7 @@ import { AppError } from '../common/app-error';
 import type { AuthUser } from '../common/decorators';
 import { DAY_MS, normalizePhone, sameHash, sha256 } from '../common/util';
 import { MailService } from '../mail/mail.service';
+import { PresenceService } from '../chat/presence.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { TelegramService } from '../telegram/telegram.service';
 import type { LoginDto, PhoneStartDto, PhoneVerifyDto, RegisterDto } from './dto';
@@ -38,7 +39,28 @@ export class AuthService {
     private readonly config: ConfigService,
     private readonly telegram: TelegramService,
     private readonly mail: MailService,
+    private readonly presence: PresenceService,
   ) {}
+
+  /** Ro'yxatda yo'q emaillar uchun ham urinishlar sanaladi — javobdan email bor-yo'qligini bilib bo'lmaydi */
+  private readonly ghosts = new Map<string, { fails: number; lockedUntil?: Date; at: number }>();
+
+  private ghostLogin(email: string): AppError {
+    const now = Date.now();
+    if (this.ghosts.size > 10_000) for (const [k, g] of this.ghosts) if (now - g.at > LOCK_MIN * 60_000) this.ghosts.delete(k);
+    if (this.ghosts.size > 20_000) this.ghosts.clear();
+    const g = this.ghosts.get(email) ?? { fails: 0, at: now };
+    this.ghosts.set(email, g);
+    g.at = now;
+    if (g.lockedUntil && g.lockedUntil.getTime() > now) return AppError.unauthorized('AUTH_LOCKED', 'Hisob vaqtincha bloklangan', { retryAt: g.lockedUntil });
+    g.fails++;
+    if (g.fails >= MAX_FAILED) {
+      g.fails = 0;
+      g.lockedUntil = new Date(now + LOCK_MIN * 60_000);
+      return AppError.unauthorized('AUTH_LOCKED', 'Hisob vaqtincha bloklangan', { retryAt: g.lockedUntil });
+    }
+    return AppError.unauthorized('AUTH_INVALID', 'Email yoki parol noto\'g\'ri', { attemptsLeft: MAX_FAILED - g.fails });
+  }
 
   /** Test rejimi: bot yo'q va production emas (yoki AUTH_DEV_CODES=true) — kod javobda qaytadi */
   private get devCodes() {
@@ -66,10 +88,12 @@ export class AuthService {
    */
   private async rewardReferral(user: Pick<User, 'id' | 'referredById' | 'referralRewarded' | 'phoneVerified'>) {
     if (!user.referredById || user.referralRewarded || !user.phoneVerified) return;
-    await this.prisma.$transaction([
-      this.prisma.user.update({ where: { id: user.id }, data: { referralRewarded: true } }),
-      this.prisma.user.update({ where: { id: user.referredById }, data: { boostDays: { increment: REFERRAL_BONUS_DAYS } } }),
-    ]);
+    const referrerId = user.referredById;
+    await this.prisma.$transaction(async (tx) => {
+      // Shartli yangilash: parallel so'rovlardan faqat bittasi bonus beradi
+      const { count } = await tx.user.updateMany({ where: { id: user.id, referralRewarded: false }, data: { referralRewarded: true } });
+      if (count) await tx.user.update({ where: { id: referrerId }, data: { boostDays: { increment: REFERRAL_BONUS_DAYS } } });
+    });
   }
 
   /** Sessiya ochish va token berish */
@@ -125,8 +149,7 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (!user || user.deletedAt || !user.passwordHash) {
       await bcrypt.compare(dto.password, this.dummyHash); // vaqt bo'yicha farq qilmasligi uchun
-      if (user && !user.deletedAt && !user.passwordHash) throw AppError.badRequest('NO_PASSWORD', 'Bu hisobga telefon orqali kiriladi');
-      throw AppError.unauthorized('AUTH_INVALID', 'Email yoki parol noto\'g\'ri');
+      throw this.ghostLogin(dto.email);
     }
     if (user.lockedUntil && user.lockedUntil > new Date()) {
       throw AppError.unauthorized('AUTH_LOCKED', 'Hisob vaqtincha bloklangan', { retryAt: user.lockedUntil });
@@ -192,8 +215,10 @@ export class AuthService {
     const rec = await this.prisma.loginCode.findFirst({ where: { phone, consumedAt: null }, orderBy: { createdAt: 'desc' } });
     if (!rec || rec.attempts >= CODE_MAX_ATTEMPTS) throw AppError.badRequest('CODE_INVALID', 'Kod noto\'g\'ri. Yangi kod so\'rang');
     if (rec.expiresAt < new Date()) throw AppError.badRequest('CODE_EXPIRED', 'Kod muddati tugagan');
+    // Urinish solishtirishdan OLDIN band qilinadi — parallel so'rovlar chegarani aylanib o'tolmaydi
+    const slot = await this.prisma.loginCode.updateMany({ where: { id: rec.id, attempts: { lt: CODE_MAX_ATTEMPTS } }, data: { attempts: { increment: 1 } } });
+    if (!slot.count) throw AppError.badRequest('CODE_INVALID', 'Kod noto\'g\'ri. Yangi kod so\'rang');
     if (!sameHash(rec.codeHash, sha256(`${phone}:${dto.code}`))) {
-      await this.prisma.loginCode.update({ where: { id: rec.id }, data: { attempts: { increment: 1 } } });
       throw AppError.badRequest('CODE_INVALID', 'Kod noto\'g\'ri', { attemptsLeft: CODE_MAX_ATTEMPTS - rec.attempts - 1 });
     }
 
@@ -205,15 +230,18 @@ export class AuthService {
     }
     if (!user && (!dto.name || !dto.role)) {
       // Kod to'g'ri, lekin yangi foydalanuvchi uchun ism va rol kerak (kod hali ishlatilmaydi)
+      await this.prisma.loginCode.update({ where: { id: rec.id }, data: { attempts: { decrement: 1 } } });
       throw AppError.badRequest('REGISTRATION_REQUIRED', 'Ism va faoliyat turini kiriting');
     }
+    // Taklif kodi kod sarflanishidan oldin tekshiriladi — xato yozilsa, SMS kod kuyib ketmasin
+    const referredById = user ? undefined : await this.resolveReferrer(dto.referralCode);
     // Kod faqat bir marta ishlatiladi (parallel so'rovlarda ham)
     const consumed = await this.prisma.loginCode.updateMany({ where: { id: rec.id, consumedAt: null }, data: { consumedAt: new Date() } });
     if (!consumed.count) throw AppError.badRequest('CODE_INVALID', 'Kod allaqachon ishlatilgan. Yangi kod so\'rang');
     const link = await this.prisma.telegramLink.findUnique({ where: { phone } });
 
+    if (link) await this.telegram.releaseChat(link.chatId, phone);
     if (!user) {
-      const referredById = await this.resolveReferrer(dto.referralCode);
       user = await this.prisma.user.create({
         data: {
           name: dto.name!, phone, phoneVerified: true, role: dto.role!, company: dto.company || null,
@@ -228,13 +256,16 @@ export class AuthService {
   }
 
   async logout(sessionId: string) {
+    const s = await this.prisma.session.findUnique({ where: { id: sessionId }, select: { userId: true } });
     await this.prisma.session.deleteMany({ where: { id: sessionId } });
+    if (s) this.presence.kick(s.userId, { only: sessionId });
     return { ok: true };
   }
 
   /** Boshqa barcha qurilmalardan chiqish (joriy sessiya qoladi) */
   async logoutOthers(userId: string, sessionId: string) {
     const { count } = await this.prisma.session.deleteMany({ where: { userId, id: { not: sessionId } } });
+    this.presence.kick(userId, { except: sessionId });
     return { ok: true, count };
   }
 
@@ -262,8 +293,9 @@ export class AuthService {
     const rec = await this.prisma.verifyCode.findFirst({ where: { userId, purpose, consumedAt: null }, orderBy: { createdAt: 'desc' } });
     if (!rec || rec.attempts >= CODE_MAX_ATTEMPTS || rec.target !== target) throw AppError.badRequest('CODE_INVALID', 'Kod noto\'g\'ri. Yangi kod so\'rang');
     if (rec.expiresAt < new Date()) throw AppError.badRequest('CODE_EXPIRED', 'Kod muddati tugagan');
+    const slot = await this.prisma.verifyCode.updateMany({ where: { id: rec.id, attempts: { lt: CODE_MAX_ATTEMPTS } }, data: { attempts: { increment: 1 } } });
+    if (!slot.count) throw AppError.badRequest('CODE_INVALID', 'Kod noto\'g\'ri. Yangi kod so\'rang');
     if (!sameHash(rec.codeHash, sha256(`${purpose}:${target}:${code}`))) {
-      await this.prisma.verifyCode.update({ where: { id: rec.id }, data: { attempts: { increment: 1 } } });
       throw AppError.badRequest('CODE_INVALID', 'Kod noto\'g\'ri', { attemptsLeft: CODE_MAX_ATTEMPTS - rec.attempts - 1 });
     }
     const used = await this.prisma.verifyCode.updateMany({ where: { id: rec.id, consumedAt: null }, data: { consumedAt: new Date() } });
@@ -297,6 +329,7 @@ export class AuthService {
       await this.prisma.user.update({ where: { id: owner.id }, data: { phone: null } });
     }
     const chatId = await this.telegram.chatIdForPhone(phone);
+    if (chatId) await this.telegram.releaseChat(chatId, phone);
     const user = await this.prisma.user.update({
       where: { id: userId },
       data: { phone, phoneVerified: true, ...(chatId ? { telegramChatId: chatId } : {}) },
@@ -313,7 +346,14 @@ export class AuthService {
     const generic = { ok: true, resendIn: CODE_RESEND_SEC };
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user || user.deletedAt || user.isBlocked || !user.passwordHash) return generic;
-    const code = await this.createVerifyCode(user.id, 'RESET_PASSWORD', email);
+    let code: string;
+    try {
+      code = await this.createVerifyCode(user.id, 'RESET_PASSWORD', email);
+    } catch (e) {
+      // "Juda tez-tez" / "kunlik chegara" xatosi faqat mavjud hisobda chiqadi — email borligini oshkor qilmaslik uchun yashiriladi
+      if (e instanceof AppError) return generic;
+      throw e;
+    }
     let delivered = false;
     if (user.telegramChatId) delivered = await this.telegram.sendCode(user.telegramChatId, 'Fast Logistika: parolni tiklash kodi', code);
     if (!delivered && this.mail.enabled) {
@@ -331,12 +371,19 @@ export class AuthService {
   async resetPassword(email: string, code: string, password: string, meta: ReqMeta) {
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user || user.deletedAt || !user.passwordHash) throw AppError.badRequest('CODE_INVALID', 'Kod noto\'g\'ri');
-    await this.checkVerifyCode(user.id, 'RESET_PASSWORD', email, code);
+    try {
+      await this.checkVerifyCode(user.id, 'RESET_PASSWORD', email, code);
+    } catch (e) {
+      // Tafsilotlar (qolgan urinishlar, muddat) hisob borligini bildirib qo'yadi — javob bir xil bo'lsin
+      if (e instanceof AppError) throw AppError.badRequest('CODE_INVALID', 'Kod noto\'g\'ri');
+      throw e;
+    }
     // Yangi parol — barcha eski sessiyalar yopiladi (kimdir hisobga kirgan bo'lsa ham chiqariladi)
     await this.prisma.$transaction([
       this.prisma.user.update({ where: { id: user.id }, data: { passwordHash: await bcrypt.hash(password, BCRYPT_COST), failedLogins: 0, lockedUntil: null } }),
       this.prisma.session.deleteMany({ where: { userId: user.id } }),
     ]);
+    this.presence.kick(user.id);
     const fresh = await this.prisma.user.findUniqueOrThrow({ where: { id: user.id } });
     return this.issue(fresh, meta);
   }
@@ -350,6 +397,7 @@ export class AuthService {
       this.prisma.user.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(next, BCRYPT_COST) } }),
       this.prisma.session.deleteMany({ where: { userId: u.id, id: { not: user.sessionId } } }),
     ]);
+    this.presence.kick(u.id, { except: user.sessionId });
     return { ok: true };
   }
 
@@ -376,6 +424,7 @@ export class AuthService {
         },
       }),
     ]);
+    this.presence.kick(u.id);
     if (u.phone) await this.prisma.telegramLink.deleteMany({ where: { phone: u.phone } });
     return { ok: true };
   }

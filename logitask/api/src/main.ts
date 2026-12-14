@@ -18,7 +18,11 @@ async function bootstrap() {
     hsts: isProd() ? { maxAge: 31536000, includeSubDomains: true } : false,
   }));
   app.use(compression());
-  app.useBodyParser('json', { limit: '600kb' }); // avatar (data URL) uchun; qolgan so'rovlar kichik
+  app.useBodyParser('json', {
+    limit: '600kb',
+    // PostgreSQL matnda nol baytni qabul qilmaydi — oldindan olib tashlanadi
+    reviver: (_key: string, v: unknown) => (typeof v === 'string' ? v.replaceAll('\0', '') : v),
+  }); // avatar (data URL) uchun; qolgan so'rovlar kichik
   app.setGlobalPrefix('api');
   app.enableCors({
     origin: webOrigins(), methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],

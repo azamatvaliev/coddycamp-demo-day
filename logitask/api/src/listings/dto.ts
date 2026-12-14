@@ -5,6 +5,8 @@ import {
 import { BodyType, CargoCategory, Currency, ListingType, LoadMode, Messenger, Payment, PriceUnit, VehicleKind } from '@prisma/client';
 
 const trim = () => Transform(({ value }) => (typeof value === 'string' ? value.trim() : value));
+/** Maydon yuborilmasa — o'zgarmaydi; null yuborilsa — xato (IsOptional null ni ham o'tkazib yuborardi) */
+const IfSent = () => ValidateIf((_, v) => v !== undefined);
 const emptyToUndef = () => Transform(({ value }) => (value === '' || value === null ? undefined : value));
 
 export class CreateListingDto {
@@ -81,34 +83,34 @@ export class CreateListingDto {
 }
 
 export class UpdateListingDto {
-  @IsOptional() @IsString() @Length(2, 80) fromId?: string;
+  @IfSent() @IsString() @Length(2, 80) fromId?: string;
   @IsOptional() @IsString() @Length(2, 80) toId?: string | null;
-  @IsOptional() @IsDateString() dateFrom?: string;
+  @IfSent() @IsDateString() dateFrom?: string;
   @IsOptional() @emptyToUndef() @IsDateString() dateTo?: string | null;
-  @IsOptional() @trim() @IsString() @Length(2, 100) cargoName?: string;
+  @IfSent() @trim() @IsString() @Length(2, 100) cargoName?: string;
   @IsOptional() @IsString() @Length(2, 80) from2Id?: string | null;
   @IsOptional() @IsString() @Length(2, 80) to2Id?: string | null;
   @IsOptional() @IsEnum(CargoCategory) category?: CargoCategory | null;
-  @IsOptional() @IsEnum(BodyType) bodyType?: BodyType;
+  @IfSent() @IsEnum(BodyType) bodyType?: BodyType;
   @IsOptional() @IsEnum(VehicleKind) vehicleKind?: VehicleKind | null;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(50) trucks?: number;
-  @IsOptional() @IsEnum(LoadMode) loadMode?: LoadMode;
+  @IfSent() @Type(() => Number) @IsInt() @Min(1) @Max(50) trucks?: number;
+  @IfSent() @IsEnum(LoadMode) loadMode?: LoadMode;
   @IsOptional() @Type(() => Number) @IsNumber() @Min(0.1) @Max(30) lengthM?: number | null;
   @IsOptional() @Type(() => Number) @IsNumber() @Min(0.1) @Max(10) widthM?: number | null;
   @IsOptional() @Type(() => Number) @IsNumber() @Min(0.1) @Max(10) heightM?: number | null;
-  @IsOptional() @IsBoolean() hasGps?: boolean;
-  @IsOptional() @IsEnum(PriceUnit) priceUnit?: PriceUnit;
-  @IsOptional() @IsArray() @ArrayMaxSize(3) @IsEnum(Messenger, { each: true }) messengers?: Messenger[];
-  @IsOptional() @Type(() => Number) @IsNumber() @Min(0.1) @Max(100) weightT?: number;
+  @IfSent() @IsBoolean() hasGps?: boolean;
+  @IfSent() @IsEnum(PriceUnit) priceUnit?: PriceUnit;
+  @IfSent() @IsArray() @ArrayMaxSize(3) @IsEnum(Messenger, { each: true }) messengers?: Messenger[];
+  @IfSent() @Type(() => Number) @IsNumber() @Min(0.1) @Max(100) weightT?: number;
   @IsOptional() @Type(() => Number) @IsNumber() @Min(0) @Max(200) volumeM3?: number | null;
   @IsOptional() @Type(() => Number) @IsNumber() @Min(0) @Max(1e12) price?: number | null;
-  @IsOptional() @IsEnum(Currency) currency?: Currency;
-  @IsOptional() @IsEnum(Payment) payment?: Payment;
+  @IfSent() @IsEnum(Currency) currency?: Currency;
+  @IfSent() @IsEnum(Payment) payment?: Payment;
   @IsOptional() @trim() @IsString() @MaxLength(60) contactName?: string;
-  @IsOptional() @trim() @IsString() @Length(9, 20) contactPhone?: string;
+  @IfSent() @trim() @IsString() @Length(9, 20) contactPhone?: string;
   @IsOptional() @trim() @IsString() @MaxLength(500) note?: string;
-  @IsOptional() @IsBoolean() humanitarian?: boolean;
-  @IsOptional() @IsArray() @ArrayMaxSize(80) @IsString({ each: true }) @MaxLength(20, { each: true }) options?: string[];
+  @IfSent() @IsBoolean() humanitarian?: boolean;
+  @IfSent() @IsArray() @ArrayMaxSize(80) @IsString({ each: true }) @MaxLength(20, { each: true }) options?: string[];
   @IsOptional() @IsObject() optionValues?: Record<string, string>;
 }
 

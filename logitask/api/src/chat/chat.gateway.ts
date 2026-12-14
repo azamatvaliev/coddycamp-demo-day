@@ -30,13 +30,13 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
     (client.data as SocketData).userId = user.id;
     await client.join(`u:${user.id}`);
-    this.presence.add(user.id);
+    if (client.connected) this.presence.add(user.id, user.sessionId, client); // tekshiruv paytida uzilib qolgan bo'lishi mumkin
   }
 
   handleDisconnect(client: Socket) {
     const id = (client.data as SocketData).userId;
     if (id) {
-      this.presence.remove(id);
+      this.presence.remove(id, client);
       void this.prisma.user.update({ where: { id }, data: { lastSeenAt: new Date() } }).catch(() => undefined);
     }
   }

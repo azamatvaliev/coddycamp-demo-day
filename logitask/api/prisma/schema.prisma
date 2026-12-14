@@ -158,6 +158,10 @@ model User {
   complaints      Complaint[]
   avatar          Avatar?
   verifyCodes     VerifyCode[]
+  adminActions    AdminAction[]
+
+  @@index([referredById])
+  @@index([createdAt])
 }
 
 /// Profil rasmi (alohida jadval — foydalanuvchi qatorlari yengil bo'lishi uchun)
@@ -201,6 +205,7 @@ model Session {
   createdAt DateTime @default(now())
 
   @@index([userId])
+  @@index([expiresAt])
 }
 
 /// Telefon orqali kirish kodi (Telegram'ga yuboriladi). Kod hash ko'rinishida saqlanadi
@@ -296,10 +301,14 @@ model Listing {
   complaints    Complaint[]
 
   @@index([type, status, expiresAt])
-  @@index([fromId])
+  @@index([type, status, createdAt(sort: Desc)]) // asosiy ro'yxat: yangilari birinchi
+  @@index([fromId, toId])
   @@index([toId])
+  @@index([from2Id])
+  @@index([to2Id])
   @@index([category])
-  @@index([ownerId])
+  @@index([ownerId, createdAt]) // "mening e'lonlarim" va kunlik chegara
+  @@index([boostedUntil])
   @@index([createdAt])
 }
 
@@ -318,8 +327,8 @@ model Conversation {
   ratings       Rating[]
 
   @@unique([listingId, starterId])
-  @@index([starterId])
-  @@index([ownerId])
+  @@index([starterId, lastMessageAt])
+  @@index([ownerId, lastMessageAt])
 }
 
 model Message {
@@ -333,6 +342,7 @@ model Message {
   createdAt      DateTime     @default(now())
 
   @@index([conversationId, createdAt])
+  @@index([senderId])
 }
 
 /// Reyting: faqat suhbatdoshlar bir-biriga, har suhbatda bir marta
@@ -350,6 +360,7 @@ model Rating {
 
   @@unique([fromId, conversationId])
   @@index([toId])
+  @@index([conversationId])
 }
 
 model Complaint {
@@ -364,4 +375,26 @@ model Complaint {
 
   @@unique([listingId, reporterId])
   @@index([status])
+  @@index([reporterId])
+}
+
+enum AdminActionType {
+  BLOCK_USER
+  UNBLOCK_USER
+  REMOVE_LISTING
+  RESTORE_LISTING
+  RESOLVE_COMPLAINT
+}
+
+/// Admin harakatlari jurnali: faqat qo'shiladi, o'zgartirilmaydi
+model AdminAction {
+  id        String          @id @default(cuid())
+  adminId   String
+  admin     User            @relation(fields: [adminId], references: [id], onDelete: Restrict)
+  action    AdminActionType
+  targetId  String // foydalanuvchi, e'lon yoki shikoyat id si
+  createdAt DateTime        @default(now())
+
+  @@index([adminId, createdAt])
+  @@index([targetId])
 }
