@@ -27,6 +27,6 @@ services:
       - key: ADMIN_PASSWORD
         sync: false
       - key: REQUIRE_PHONE
-        value: "true"
+        value: "false"     # Telegram bot ulangach "true" qiling (e'lon berish uchun telefon tasdig'i)
       - key: AUTH_DEV_CODES
         value: "false"

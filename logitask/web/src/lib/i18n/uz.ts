@@ -224,6 +224,7 @@ const uz = {
   errors: {
     PHONE_REQUIRED: 'Avval telefon raqamingizni tasdiqlang', WRONG_PASSWORD: "Parol noto'g'ri", DAILY_LIMIT: "Bugungi chegaraga yetdingiz. Ertaga urinib ko'ring",
     CODE_NOT_SENT: 'Kodni yuborib bo\'lmadi',
+    DEMO: "Bu demo versiya: kirish, e'lon berish va chat hozircha o'chirilgan",
     NETWORK: "Serverga ulanib bo'lmadi. Internetni tekshiring", INTERNAL: "Kutilmagan xatolik. Birozdan so'ng urinib ko'ring",
     VALIDATION: "Ma'lumotlar noto'g'ri", UNAUTHORIZED: 'Tizimga qayta kiring', FORBIDDEN: "Ruxsat yo'q", NOT_FOUND: 'Topilmadi',
     RATE_LIMIT: "Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring",
