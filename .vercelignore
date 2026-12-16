@@ -1,0 +1,12 @@
+# Vercel faqat logitask/web ni quradi — qolganini yuklamaymiz
+/*
+!/logitask
+/logitask/*
+!/logitask/web
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules
+**/.next
+**/tsconfig.tsbuildinfo
+**/next-env.d.ts

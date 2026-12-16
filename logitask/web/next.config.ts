@@ -29,8 +29,9 @@ const csp = [
 const nextConfig: NextConfig = {
   // Sinov nusxasi ishlab turgan saytning .next papkasini buzmasligi uchun
   distDir: process.env.NEXT_DIST_DIR ?? '.next',
-  // Monorepo: lockfile'lar bir nechta — loyiha ildizini aniq ko'rsatamiz
-  outputFileTracingRoot: path.join(__dirname, '..'),
+  // Lokal monorepo: lockfile'lar bir nechta — loyiha ildizini aniq ko'rsatamiz.
+  // Vercel'da qo'ymaymiz: u ildizni o'zi belgilaydi, aks holda server fayllarini topolmaydi.
+  ...(process.env.VERCEL ? {} : { outputFileTracingRoot: path.join(__dirname, '..') }),
   poweredByHeader: false,
   async headers() {
     return [{
