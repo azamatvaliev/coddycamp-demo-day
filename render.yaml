@@ -1,32 +1,32 @@
-# Render.com Blueprint — bitta servis: Express API + React build
+# Render Blueprint — Fast Logistika API (NestJS). Sayt Vercel'da, baza Neon'da.
+# Render → New → Blueprint → shu repozitoriyni tanlang. "sync: false" qiymatlarini Render panelida kiritasiz.
 services:
   - type: web
-    name: logitask
+    name: logitask-api
     runtime: node
+    rootDir: logitask/api
     plan: free
-    buildCommand: npm run build
-    startCommand: npm start
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
+    startCommand: npm run start:prod   # migratsiyalar + joylar ro'yxati + admin, keyin server
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: MONGO_URI
-        sync: false        # MongoDB Atlas ulanish satri
+      - key: DATABASE_URL
+        sync: false        # Neon ulanish satri (…?sslmode=require)
       - key: JWT_SECRET
         generateValue: true
-      - key: JWT_EXPIRES_IN
-        value: 7d
-      - key: CLIENT_URL
-        sync: false        # masalan https://logitask.onrender.com
-      - key: GOOGLE_CLIENT_ID
-        sync: false        # ixtiyoriy: Google orqali kirish
-      - key: SMTP_HOST
-        sync: false        # ixtiyoriy: smtp.gmail.com
-      - key: SMTP_USER
+      - key: WEB_ORIGIN
+        sync: false        # masalan https://logitask.vercel.app
+      - key: TELEGRAM_BOT_TOKEN
         sync: false
-      - key: SMTP_PASS
+      - key: TELEGRAM_BOT_USERNAME
         sync: false
-      - key: MAIL_DEV_SHOW
-        value: "false"    # true — tiklash kodi sahifada ko'rinadi (faqat demo uchun)
-      - key: SEED_DEMO
-        value: "true"     # baza bo'sh bo'lsa demo akkaunt yaratiladi
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: REQUIRE_PHONE
+        value: "true"
+      - key: AUTH_DEV_CODES
+        value: "false"
